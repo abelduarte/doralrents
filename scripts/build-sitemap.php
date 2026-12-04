@@ -18,7 +18,7 @@ foreach ($landingPages as $page) {
     }
     $xml->startElement('url');
     $xml->writeElement('loc', canonical_url($page['path']));
-    $xml->writeElement('lastmod', $sitemap_lastmod);
+    $xml->writeElement('lastmod', $page['lastmod'] ?? $sitemap_lastmod);
     $xml->endElement();
 }
 

@@ -3,6 +3,13 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/seo.php';
 require_once __DIR__ . '/includes/bridge.php';
 
+$redirectPath = $landingRedirects[landing_request_path()] ?? null;
+if ($redirectPath !== null) {
+    $query = http_build_query($_GET, '', '&', PHP_QUERY_RFC3986);
+    header('Location: ' . canonical_url($redirectPath) . ($query === '' ? '' : '?' . $query), true, 301);
+    exit;
+}
+
 $pageData = current_landing_page($landingPages);
 $canonicalUrl = canonical_url($pageData['path']);
 $filters = array_merge($pageData['query'], [

@@ -4,6 +4,13 @@ require_once __DIR__ . '/communities.php';
 
 $sitemap_lastmod = '2026-07-13';
 
+$landingRedirects = [
+    'townhomes-for-rent-in-doral' => '/doral-townhomes-for-rent',
+    'townhouse-for-rent-in-doral' => '/doral-townhomes-for-rent',
+    '3-bedroom-townhomes-for-rent-in-doral' => '/3-bedroom-townhomes-doral',
+    '4-bedroom-townhomes-for-rent-in-doral' => '/4-bedroom-townhomes-doral',
+];
+
 $landingPages = [
     '' => [
         'path' => '/',
@@ -51,8 +58,8 @@ $landingPages = [
             ],
         ],
         'related_links' => [
-            ['path' => '/3-bedroom-townhomes-for-rent-in-doral', 'label' => '3 bedroom townhomes'],
-            ['path' => '/4-bedroom-townhomes-for-rent-in-doral', 'label' => '4 bedroom townhomes'],
+            ['path' => '/3-bedroom-townhomes-doral', 'label' => '3 bedroom townhomes'],
+            ['path' => '/4-bedroom-townhomes-doral', 'label' => '4 bedroom townhomes'],
             ['path' => '/townhomes-for-rent-in-downtown-doral', 'label' => 'Downtown Doral townhomes'],
             ['path' => '/townhomes-for-rent-in-islands-at-doral', 'label' => 'Islands at Doral townhomes'],
             ['path' => '/townhomes-for-rent-in-landmark-doral', 'label' => 'Landmark at Doral townhomes'],
@@ -67,6 +74,14 @@ $landingPages = [
                 'question' => 'What should I confirm before touring a Doral townhouse?',
                 'answer' => 'Confirm parking, association approval timing, pet restrictions, included utilities, yard or patio responsibility, and whether the advertised rent matches the required move-in costs.',
             ],
+            [
+                'question' => 'How much do townhomes for rent in Doral cost?',
+                'answer' => 'Use the displayed rent range above as a starting point for the listings on this page. Compare homes with similar bedroom counts, then ask what is due at signing and whether parking, utilities, or pet fees are extra.',
+            ],
+            [
+                'question' => 'How soon can I move into a Doral townhome?',
+                'answer' => 'Ask for the earliest available move-in date and the association review timeline before paying an application fee. Keep a backup listing with a workable move date in case your first choice is taken.',
+            ],
         ],
     ],
     'doral-houses-for-rent' => [
@@ -79,11 +94,31 @@ $landingPages = [
     ],
     'luxury-apartments-doral' => [
         'path' => '/luxury-apartments-doral',
-        'title' => 'Luxury Apartments in Doral | Premium Rentals',
-        'h1' => 'Luxury apartments in Doral',
-        'description' => 'Explore premium Doral rentals, luxury apartments, and upscale condo rentals.',
+        'title' => 'Luxury Apartments for Rent in Doral, FL | Doral Rents',
+        'h1' => 'Luxury apartments for rent in Doral',
+        'description' => 'Compare current Doral apartment listings from $3,000 per month, with tips on parking, amenities, lease costs, and choosing a community.',
         'query' => ['q' => 'doral', 'kind' => 'apartment', 'min_price' => 3000],
-        'intro' => 'Focus on Doral rentals with better finishes, amenities, and locations worth your time.',
+        'intro' => 'Browse Doral apartments asking $3,000 per month and up. Compare the rent and bedroom mix in the current listings, then verify which amenities and parking spaces come with the specific unit.',
+        'content_blocks' => [
+            [
+                'heading' => 'Where to focus your apartment search',
+                'body' => 'Start with Downtown Doral if walking to restaurants and shops matters. Compare Midtown Doral if you prefer to check how your daily drive works from NW 107th Avenue. Tour at the time you normally commute, and ask where guest and second-car parking are available.',
+            ],
+            [
+                'heading' => 'Compare the monthly cost and the amount due upfront',
+                'body' => 'Ask for an itemized quote that separates base rent, recurring parking and amenity charges, and one-time application or move-in fees. If a listing advertises a concession, compare the total cost over the lease and ask what base rent the renewal would be calculated from.',
+            ],
+            [
+                'heading' => 'Confirm what comes with the exact unit',
+                'body' => 'Check the floor plan, view, in-unit laundry, parking assignment, and amenity access for the actual unit rather than the model. Verify the move-in date and ask whether building approval or an elevator reservation is required.',
+            ],
+        ],
+        'related_links' => [
+            ['path' => '/condos-for-rent/downtown-doral', 'label' => 'Downtown Doral rentals'],
+            ['path' => '/condos-for-rent/midtown-doral', 'label' => 'Midtown Doral rentals'],
+            ['path' => '/luxury-condos-doral', 'label' => 'Luxury Doral condos'],
+            ['path' => '/doral-apartments-for-rent', 'label' => 'All Doral apartments'],
+        ],
     ],
     'luxury-condos-doral' => [
         'path' => '/luxury-condos-doral',
@@ -157,21 +192,7 @@ $landingPages = [
     ],
     '3-bedroom-townhomes-doral' => [
         'path' => '/3-bedroom-townhomes-doral',
-        'title' => '3 Bedroom Townhomes in Doral | Spacious Rentals',
-        'h1' => '3 bedroom townhomes in Doral',
-        'description' => 'Find three bedroom Doral townhomes and larger rental homes.',
-        'query' => ['q' => 'doral', 'kind' => 'townhome', 'beds' => 3],
-        'intro' => 'Focus on larger Doral rentals with room for family, work, and storage.',
-        'content_blocks' => [
-            [
-                'heading' => 'Best-fit uses for a 3 bedroom townhome',
-                'body' => 'Three bedroom townhomes are a common fit for renters who need a home office, guest room, or more separation than an apartment can provide. Check bedroom placement, stairs, storage, parking, and association timelines before deciding which homes are worth touring.',
-            ],
-        ],
-    ],
-    '3-bedroom-townhomes-for-rent-in-doral' => [
-        'path' => '/3-bedroom-townhomes-for-rent-in-doral',
-        'title' => '3 Bedroom Townhomes for Rent in Doral | Updated Search',
+        'title' => '3 Bedroom Townhomes for Rent in Doral, FL | Doral Rents',
         'h1' => '3 bedroom townhomes for rent in Doral',
         'description' => 'Search 3 bedroom townhomes for rent in Doral and compare layouts, parking, association timing, and move-in costs.',
         'query' => ['q' => 'doral', 'kind' => 'townhome', 'beds' => 3],
@@ -183,13 +204,15 @@ $landingPages = [
             ],
             [
                 'heading' => 'Good-fit Doral areas to compare',
-                'body' => 'Three bedroom townhomes often show up around Islands at Doral, Landmark, Doral Cay, Doral Breeze, and Park Central. Availability changes quickly, so compare active listings and similar backup communities before applying.',
+                'body' => 'Compare Islands at Doral and Landmark for layouts and parking, and check Downtown Doral if walking to shops and restaurants is a priority. Verify whether the third bedroom is on a separate floor and whether the garage can fit a vehicle as well as storage.',
             ],
         ],
         'related_links' => [
             ['path' => '/doral-townhomes-for-rent', 'label' => 'All Doral townhomes'],
-            ['path' => '/4-bedroom-townhomes-for-rent-in-doral', 'label' => '4 bedroom townhomes'],
+            ['path' => '/4-bedroom-townhomes-doral', 'label' => '4 bedroom townhomes'],
             ['path' => '/doral-townhomes-under-3500', 'label' => 'Townhomes under $3,500'],
+            ['path' => '/townhomes-for-rent-in-islands-at-doral', 'label' => 'Islands at Doral townhomes'],
+            ['path' => '/townhomes-for-rent-in-landmark-doral', 'label' => 'Landmark at Doral townhomes'],
         ],
         'faqs' => [
             [
@@ -204,14 +227,6 @@ $landingPages = [
     ],
     '4-bedroom-townhomes-doral' => [
         'path' => '/4-bedroom-townhomes-doral',
-        'title' => '4 Bedroom Townhomes in Doral | Large Townhouse Rentals',
-        'h1' => '4 bedroom townhomes in Doral',
-        'description' => 'Find four bedroom Doral townhomes with more room for family, work, and guests.',
-        'query' => ['q' => 'doral', 'kind' => 'townhome', 'beds' => 4],
-        'intro' => 'Shortlist larger Doral townhomes when bedroom count and storage matter most.',
-    ],
-    '4-bedroom-townhomes-for-rent-in-doral' => [
-        'path' => '/4-bedroom-townhomes-for-rent-in-doral',
         'title' => '4 Bedroom Townhomes for Rent in Doral | Larger Rentals',
         'h1' => '4 bedroom townhomes for rent in Doral',
         'description' => 'Find 4 bedroom townhomes for rent in Doral with help comparing space, parking, association rules, and move-in timing.',
@@ -229,7 +244,7 @@ $landingPages = [
         ],
         'related_links' => [
             ['path' => '/doral-townhomes-for-rent', 'label' => 'All Doral townhomes'],
-            ['path' => '/3-bedroom-townhomes-for-rent-in-doral', 'label' => '3 bedroom townhomes'],
+            ['path' => '/3-bedroom-townhomes-doral', 'label' => '3 bedroom townhomes'],
             ['path' => '/townhomes-for-rent-in-landmark-doral', 'label' => 'Landmark townhomes'],
         ],
     ],
@@ -279,52 +294,6 @@ $landingPages = [
             ],
         ],
     ],
-    'townhomes-for-rent-in-doral' => [
-        'path' => '/townhomes-for-rent-in-doral',
-        'title' => 'Townhomes for Rent in Doral | Local Townhouse Search',
-        'h1' => 'Townhomes for rent in Doral',
-        'description' => 'Search townhomes for rent in Doral and get local help comparing communities, approval timelines, and move-in costs.',
-        'query' => ['q' => 'doral', 'kind' => 'townhome'],
-        'intro' => 'Compare Doral townhomes by community, bedroom count, parking, approval timing, and total move-in cost.',
-        'content_blocks' => [
-            [
-                'heading' => 'A focused townhome search saves time',
-                'body' => 'The best Doral townhome search starts with the practical constraints: commute, school zone preference, parking needs, pet rules, association approval time, and whether stairs or split-level layouts work for daily life.',
-            ],
-            [
-                'heading' => 'Tour the strongest matches first',
-                'body' => 'A rental can look similar online but feel very different in person. Prioritize homes with the right parking, natural light, storage, and community access before spending time on listings with uncertain approval rules or weak availability.',
-            ],
-        ],
-        'faqs' => [
-            [
-                'question' => 'How much do townhomes for rent in Doral usually cost?',
-                'answer' => 'Pricing changes with inventory, bedroom count, condition, and community. The most useful comparison is total monthly cost plus move-in funds, not rent alone.',
-            ],
-            [
-                'question' => 'Can I rent a Doral townhome quickly?',
-                'answer' => 'Some townhomes can move quickly, but association approval may add time. Before applying, confirm application steps, deposits, and any HOA timeline.',
-            ],
-        ],
-    ],
-    'townhouse-for-rent-in-doral' => [
-        'path' => '/townhouse-for-rent-in-doral',
-        'title' => 'Townhouse for Rent in Doral | Find the Right Fit',
-        'h1' => 'Find a townhouse for rent in Doral',
-        'description' => 'Find a townhouse for rent in Doral with help checking availability, move-in costs, parking, and community rules.',
-        'query' => ['q' => 'doral', 'kind' => 'townhome'],
-        'intro' => 'Find a Doral townhouse that fits your space needs, budget, commute, and move-in timeline.',
-        'content_blocks' => [
-            [
-                'heading' => 'What to check on a single townhouse listing',
-                'body' => 'Before you apply for a townhouse, confirm the exact bedrooms and baths, parking assignment, included appliances, pet policy, association approval, move-in deposits, and whether the listing is still active.',
-            ],
-            [
-                'heading' => 'Have backup options ready',
-                'body' => 'A strong townhouse can receive multiple inquiries quickly. Keep two or three comparable Doral options ready so you can move without restarting your search if the first choice is taken.',
-            ],
-        ],
-    ],
     'doral-rental-communities' => [
         'path' => '/doral-rental-communities',
         'title' => 'Doral Rental Communities | Apartments, Condos & Townhomes',
@@ -332,6 +301,11 @@ $landingPages = [
         'description' => 'Compare Doral rental communities and get help choosing where to focus your apartment, condo, or townhome search.',
         'query' => ['q' => 'doral'],
         'intro' => 'Use Doral rental communities to narrow your search by lifestyle, commute, building style, and move-in timing.',
+        'related_links' => [
+            ['path' => '/luxury-apartments-doral', 'label' => 'Luxury apartments in Doral'],
+            ['path' => '/3-bedroom-townhomes-doral', 'label' => '3 bedroom townhomes'],
+            ['path' => '/4-bedroom-townhomes-doral', 'label' => '4 bedroom townhomes'],
+        ],
         'content_blocks' => [
             [
                 'heading' => 'Choosing the right Doral rental community',
@@ -372,8 +346,8 @@ $landingPages = [
         ],
         'related_links' => [
             ['path' => '/doral-townhomes-for-rent', 'label' => 'All Doral townhomes'],
-            ['path' => '/3-bedroom-townhomes-for-rent-in-doral', 'label' => '3 bedroom townhomes'],
-            ['path' => '/4-bedroom-townhomes-for-rent-in-doral', 'label' => '4 bedroom townhomes'],
+            ['path' => '/3-bedroom-townhomes-doral', 'label' => '3 bedroom townhomes'],
+            ['path' => '/4-bedroom-townhomes-doral', 'label' => '4 bedroom townhomes'],
         ],
     ],
     'townhomes-for-rent-in-downtown-doral' => [
@@ -448,11 +422,33 @@ $landingPages = [
 ];
 
 $communityLandingPages = doral_community_pages($doralCommunities);
+$communitySearchLinks = [
+    'downtown-doral' => ['luxury-apartments-doral' => 'Luxury apartments in Doral', 'townhomes-for-rent-in-downtown-doral' => 'Downtown Doral townhomes'],
+    'midtown-doral' => ['luxury-apartments-doral' => 'Luxury apartments in Doral'],
+    'islands-at-doral' => ['3-bedroom-townhomes-doral' => '3 bedroom townhomes', 'townhomes-for-rent-in-islands-at-doral' => 'Islands at Doral townhomes'],
+    'landmark-at-doral' => ['3-bedroom-townhomes-doral' => '3 bedroom townhomes', '4-bedroom-townhomes-doral' => '4 bedroom townhomes'],
+];
+foreach ($communitySearchLinks as $slug => $links) {
+    $key = 'condos-for-rent/' . $slug;
+    foreach ($links as $target => $label) {
+        $communityLandingPages[$key]['related_links'][] = ['path' => $landingPages[$target]['path'], 'label' => $label];
+    }
+    $communityLandingPages[$key]['lastmod'] = '2026-12-03';
+}
+
+foreach (['doral-townhomes-for-rent', '3-bedroom-townhomes-doral', '4-bedroom-townhomes-doral', 'luxury-apartments-doral', 'doral-rental-communities', 'doral-townhomes-with-garage'] as $key) {
+    $landingPages[$key]['lastmod'] = '2026-12-03';
+}
 $landingPages = array_merge($landingPages, $communityLandingPages);
+
+function landing_request_path(): string
+{
+    return trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+}
 
 function current_landing_page(array $landingPages): array
 {
-    $path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+    $path = landing_request_path();
     if (!isset($landingPages[$path])) {
         http_response_code(404);
         return array_merge($landingPages[''], [
