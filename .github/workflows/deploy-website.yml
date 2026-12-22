@@ -48,6 +48,7 @@ jobs:
           php .github/test-owners.php
           for file in *.php includes/*.php; do php -l "$file"; done
           php .github/test-inbox.php
+          php -l scripts/send-notifications.php
           node --check assets/contact.js
           node --check assets/rental-tools.js
           ARCHIVE_PATH="${RUNNER_TEMP}/${WEBSITE_ARCHIVE}"
@@ -85,5 +86,7 @@ jobs:
             tar xzf "$ARCHIVE_PATH" -C "$DEST"
             rm -f "$ARCHIVE_PATH"
             chmod 644 "$DEST/config.local.php"
+            printf '* * * * * www-data /usr/bin/php "%s/scripts/send-notifications.php" 2>&1 | /usr/bin/logger -t doral-alerts\n' "$DEST" > /etc/cron.d/doral-alerts
+            chmod 644 /etc/cron.d/doral-alerts
             echo "Doral Rents deployed at $(date -u +%FT%TZ)"
             EOF

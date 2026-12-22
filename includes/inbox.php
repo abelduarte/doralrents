@@ -13,6 +13,7 @@ function inbox(): PDO
     CREATE TABLE IF NOT EXISTS reports (
         id INTEGER PRIMARY KEY, created INTEGER, origin TEXT, rental TEXT, message TEXT
     )");
+    lead_notifications($db);
     return $db;
 }
 

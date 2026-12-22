@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/notifications.php';
 
 const OWNER_LIFETIME = 30 * 86400;
 const OWNER_TYPES = ['apartment'=>'Apartment', 'condo'=>'Condominium', 'townhome'=>'Townhouse', 'home'=>'Single Family Residence'];
@@ -19,6 +20,7 @@ function owner_db(): PDO
             id TEXT PRIMARY KEY, created INTEGER, published INTEGER, expires INTEGER,
             submitter TEXT, removal TEXT UNIQUE, payload TEXT, photo BLOB
         )");
+        notification_queue($db);
     }
     return $db;
 }
