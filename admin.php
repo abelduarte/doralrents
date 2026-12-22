@@ -94,7 +94,13 @@ if ($staff) {
 <article>
 <?php if ($listings): $id=$row['query']['owner']; ?>
 <div class="home">
-<img loading="lazy" src="<?= h($row['photo']) ?>?review" alt="Rental cover">
+<div><img loading="lazy" src="<?= h($row['photo']) ?>?review" alt="Rental cover">
+<?php if (count($row['photos']) > 1): ?>
+<details><summary>Review <?= count($row['photos']) ?> photos</summary>
+<?php foreach ($row['photos'] as $i=>$src): ?>
+<a href="<?= h($src) ?>?review" target="_blank" rel="noopener"><img loading="lazy" src="<?= h($src) ?>?review" alt="Photo <?= $i+1 ?>"></a>
+<?php endforeach; ?></details>
+<?php endif; ?></div>
 <div>
 <span class="tag"><?= $row['published'] ? 'Live' : 'Hidden' ?></span> Expires <?= stamp($row['expires']) ?>
 <h2><?= h($row['address']) ?></h2>

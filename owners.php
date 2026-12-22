@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         $action = $_POST['action'] ?? '';
         if ($action === 'submit') {
-            $code = submit_owner(owner_payload($_POST, $doralCommunities), $_FILES['photo'] ?? []);
+            $code = submit_owner(owner_payload($_POST, $doralCommunities), $_FILES['photo'] ?? [], (int) ($_POST['cover'] ?? 0));
             $_SESSION['notice'] = 'Your rental is live for 30 days. Save this private removal code now. You can use it below at any time.';
             $_SESSION['code'] = $code;
         } elseif ($action === 'remove') {
@@ -53,8 +53,8 @@ $previous = fn($key,$default='') => h(is_string($_POST[$key] ?? null) ? $_POST[$
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,follow">
 <title><?= $title ?> | Doral Rents</title>
-<link rel="stylesheet" href="/assets/owner-form.css">
-<script src="/assets/owner-form.js" defer></script>
+<link rel="stylesheet" href="/assets/owner-form.css?v=2">
+<script src="/assets/owner-form.js?v=2" defer></script>
 </head>
 <body>
 <header>
@@ -83,7 +83,7 @@ $previous = fn($key,$default='') => h(is_string($_POST[$key] ?? null) ? $_POST[$
   <aside>
     <h1>List your rental</h1>
     <nav aria-label="Listing progress" hidden>
-      <?php foreach (['Property','Details','Photo & description','Review'] as $i=>$label): ?>
+      <?php foreach (['Property','Details','Photos & description','Review'] as $i=>$label): ?>
         <button type="button" disabled><span><?= $i+1 ?></span><strong><?= $label ?></strong></button>
       <?php endforeach; ?>
     </nav>
@@ -91,7 +91,7 @@ $previous = fn($key,$default='') => h(is_string($_POST[$key] ?? null) ? $_POST[$
   </aside>
   <form id="rental" method="post" enctype="multipart/form-data">
     <?php csrf(); ?>
-    <?php if ($error): ?><p role="alert"><?= h($error) ?> Please reselect your photo before publishing.</p><?php endif; ?>
+    <?php if ($error): ?><p role="alert"><?= h($error) ?> Please reselect your photos before publishing.</p><?php endif; ?>
     <section>
       <h2 tabindex="-1">Tell us about your property</h2>
       <p>Start with the address and type of home.</p>
@@ -134,20 +134,23 @@ $previous = fn($key,$default='') => h(is_string($_POST[$key] ?? null) ? $_POST[$
       </div></fieldset>
     </section>
     <section>
-      <h2 tabindex="-1">Photo &amp; description</h2>
-      <p>Choose a bright, clear cover photo of your rental.</p>
-      <label class="upload">Cover photo
-        <small>JPG, PNG or WebP up to 2 MB and 16 megapixels</small>
-        <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
-        <img alt="Cover preview" hidden>
+      <h2 tabindex="-1">Photos &amp; description</h2>
+      <p>Add up to <?= OWNER_PHOTOS ?> photos. Choose a cover for search results and arrange the gallery in the order you want.</p>
+      <label class="upload">Add photos
+        <small>JPG, PNG or WebP. We resize your photos before uploading.</small>
+        <input name="photo[]" type="file" multiple accept="image/jpeg,image/png,image/webp" required>
       </label>
+      <input type="hidden" name="cover" value="0">
+      <p id="photo-status" role="status"></p>
+      <div id="photo-list" class="photo-list"></div>
+      <noscript>Choose one batch under 7 MB total and 2 MB per photo. The first photo will be the cover.</noscript>
       <label>Description<textarea name="description" rows="5" required maxlength="2000" placeholder="Include availability, lease length, deposits, fees and what makes the home special."><?= $previous('description') ?></textarea></label>
     </section>
     <section>
       <h2 tabindex="-1">Review your listing</h2>
       <p>Your home will be published immediately for 30 days. Renters will see your phone number.</p>
-      <div id="preview" hidden><img alt="Rental cover"><div><strong></strong><h3></h3><p></p></div></div>
-      <label class="consent"><input type="checkbox" name="consent" value="yes" required>I own this rental, have permission to use this photo and agree to publish my address, phone number and listing details.</label>
+      <div id="preview" hidden><img alt="Rental cover"><div class="preview-strip"></div><div><strong></strong><h3></h3><p></p></div></div>
+      <label class="consent"><input type="checkbox" name="consent" value="yes" required>I own this rental, have permission to use these photos and agree to publish my address, phone number and listing details.</label>
     </section>
     <footer>
       <button type="button" id="back" hidden>← Back</button>

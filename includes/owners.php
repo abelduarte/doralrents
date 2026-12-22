@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/notifications.php';
 
+const OWNER_PHOTOS = 12;
 const OWNER_LIFETIME = 30 * 86400;
 const OWNER_TYPES = ['apartment'=>'Apartment', 'condo'=>'Condominium', 'townhome'=>'Townhouse', 'home'=>'Single Family Residence'];
 
@@ -20,6 +21,11 @@ function owner_db(): PDO
             id TEXT PRIMARY KEY, created INTEGER, published INTEGER, expires INTEGER,
             submitter TEXT, removal TEXT UNIQUE, payload TEXT, photo BLOB
         )");
+        $db->exec('PRAGMA foreign_keys = ON');
+        $db->exec('CREATE TABLE IF NOT EXISTS rental_photos (
+            rental TEXT NOT NULL REFERENCES rentals(id) ON DELETE CASCADE,
+            position INTEGER NOT NULL, jpeg BLOB NOT NULL, PRIMARY KEY(rental, position)
+        )');
         notification_queue($db);
     }
     return $db;
@@ -35,11 +41,17 @@ function owner_rows(?string $id = null, bool $review = false): array
     $rows = [];
     foreach ($stmt as $record) {
         $key = $record['id'];
+        $data = json_decode($record['payload'], true, 512, JSON_THROW_ON_ERROR);
+        $cover = '/rental-photos/' . $key;
+        $photos = [];
+        for ($i = 0; $i < ($data['photoCount'] ?? 1); $i++) {
+            $photos[] = ($data['cover'] ?? 0) === $i ? $cover : $cover . '/' . $i;
+        }
         $rows[] = [
             'id'=>'owner-' . $key, 'query'=>['owner'=>$key],
-            'photo'=>'/rental-photos/' . $key,
+            'photo'=>$cover, 'photos'=>$photos,
             'published'=>$record['published'], 'expires'=>$record['expires'],
-        ] + json_decode($record['payload'], true, 512, JSON_THROW_ON_ERROR);
+        ] + $data;
     }
     return $rows;
 }
@@ -131,7 +143,53 @@ function owner_jpeg(array $file): string
     return $jpeg;
 }
 
-function submit_owner(array $payload, array $file): string
+function owner_images(array $upload): array
+{
+    if (!is_array($upload['tmp_name'] ?? null)) return [owner_jpeg($upload)];
+    $count = count($upload['tmp_name']);
+    if (!$count || $count > OWNER_PHOTOS) throw new InvalidArgumentException('Choose 1 to 12 photos.');
+    $images = [];
+    for ($i = 0; $i < $count; $i++) {
+        $images[] = owner_jpeg(['tmp_name'=>$upload['tmp_name'][$i], 'error'=>$upload['error'][$i] ?? 1]);
+    }
+    return $images;
+}
+
+function save_owner_gallery(PDO $db, array $payload, array $images, int $cover, string $ip, int $now): string
+{
+    if (!$images || count($images) > OWNER_PHOTOS || !isset($images[$cover])) {
+        throw new InvalidArgumentException('Choose a cover from your uploaded photos.');
+    }
+    $payload['photoCount'] = count($images);
+    $payload['cover'] = $cover;
+    $id = bin2hex(random_bytes(16));
+    $code = bin2hex(random_bytes(16));
+    // Keep the existing cover endpoint and store only the other photos by position.
+    $db->beginTransaction();
+    try {
+        $stmt = $db->prepare('INSERT INTO rentals (id, created, published, expires, submitter, removal, payload, photo) VALUES (?,?,?,?,?,?,?,?)');
+        foreach ([$id, $now, $now, $now + OWNER_LIFETIME, $ip, hash('sha256', $code), json_encode($payload, JSON_THROW_ON_ERROR)] as $i=>$value) {
+            $stmt->bindValue($i+1, $value);
+        }
+        $stmt->bindValue(8, $images[$cover], PDO::PARAM_LOB);
+        $stmt->execute();
+        $insert = $db->prepare('INSERT INTO rental_photos (rental,position,jpeg) VALUES (?,?,?)');
+        foreach ($images as $position=>$jpeg) {
+            if ($position === $cover) continue;
+            $insert->bindValue(1, $id);
+            $insert->bindValue(2, $position, PDO::PARAM_INT);
+            $insert->bindValue(3, $jpeg, PDO::PARAM_LOB);
+            $insert->execute();
+        }
+        $db->commit();
+    } catch (Throwable $e) {
+        $db->rollBack();
+        throw $e;
+    }
+    return $code;
+}
+
+function submit_owner(array $payload, array $file, int $cover = 0): string
 {
     $db = owner_db();
     $now = time();
@@ -142,14 +200,7 @@ function submit_owner(array $payload, array $file): string
     if ($check->fetchColumn() >= 5 || $db->query('SELECT COUNT(*) FROM rentals WHERE created > unixepoch() - 3600')->fetchColumn() >= 250) {
         throw new InvalidArgumentException('Submission limit reached. Please try again later.');
     }
-    $code = bin2hex(random_bytes(16));
-    $stmt = $db->prepare('INSERT INTO rentals (id, created, published, expires, submitter, removal, payload, photo) VALUES (?,?,?,?,?,?,?,?)');
-    foreach ([bin2hex(random_bytes(16)), $now, $now, $now + OWNER_LIFETIME, $ip, hash('sha256', $code), json_encode($payload, JSON_THROW_ON_ERROR)] as $i=>$value) {
-        $stmt->bindValue($i+1, $value);
-    }
-    $stmt->bindValue(8, owner_jpeg($file), PDO::PARAM_LOB);
-    $stmt->execute();
-    return $code;
+    return save_owner_gallery($db, $payload, owner_images($file), $cover, $ip, $now);
 }
 
 function csrf(): void

@@ -28,8 +28,10 @@ function dispatch_site_route(): ?string
     } elseif (preg_match('~^/report/([0-9a-f]{32})$~D', $path, $m)) {
         $_GET = ['owner'=>$m[1]];
         $handler = 'inquire';
-    } elseif (preg_match('~^/rental-photos/([0-9a-f]{32})$~D', $path, $m)) {
+    } elseif (preg_match('~^/rental-photos/([0-9a-f]{32})(?:/([0-9]{1,2}))?$~D', $path, $m)) {
         $_GET['id'] = $m[1];
+        $photoPosition = $m[2] ?? null;
+        $_GET['position'] = $photoPosition;
         $handler = 'owner-photo';
     }
     return $handler ? dirname(__DIR__) . '/' . $handler . '.php' : null;

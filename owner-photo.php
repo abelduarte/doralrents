@@ -10,8 +10,14 @@ if (isset($_GET['review'])) {
     $review = ($_SESSION['review'] ?? 0) > time();
 }
 header('Cache-Control: private, no-store');
-$stmt = owner_db()->prepare('SELECT photo FROM rentals WHERE id = ? AND expires > ?' . ($review ? '' : ' AND published IS NOT NULL'));
-$stmt->execute([$_GET['id'] ?? '', time()]);
+$args = [$_GET['id'] ?? '', time()];
+$sql = 'SELECT photo FROM rentals WHERE id = ? AND expires > ?';
+if (isset($_GET['position'])) {
+    $sql = 'SELECT jpeg FROM rental_photos JOIN rentals ON rental = rentals.id WHERE id = ? AND expires > ? AND position = ?';
+    $args[] = $_GET['position'];
+}
+$stmt = owner_db()->prepare($sql . ($review ? '' : ' AND published IS NOT NULL'));
+$stmt->execute($args);
 $photo = $stmt->fetchColumn();
 if (!$photo) {
     http_response_code(404);

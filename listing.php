@@ -41,6 +41,8 @@ $title = $address . ' | Doral Rental';
   <meta name="description" content="See this Doral rental and call for help scheduling a tour.">
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/assets/gallery.css">
+  <script src="/assets/gallery.js" defer></script>
   <link rel="icon" href="/favicon.ico?v=2" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2">
@@ -48,11 +50,18 @@ $title = $address . ' | Doral Rental';
   <?php if (!$owner): ?><script src="/assets/contact.js?v=2" defer></script><?php endif; ?>
 </head>
 <body>
+  <svg width="0" height="0" aria-hidden="true" class="icon-defs">
+    <symbol id="call" viewBox="0 0 24 24"><path d="M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-3 2C10 21 3 14 2 6Q2 3 4 3Z"/></symbol>
+    <symbol id="message" viewBox="0 0 24 24"><path d="M3 21V5q0-2 2-2h14q2 0 2 2v11q0 2-2 2H7ZM8 8h8M8 12h5"/></symbol>
+    <symbol id="bed" viewBox="0 0 24 24"><path d="M2 20v-7q0-2 2-2h16q2 0 2 2v7M2 17h20M4 11V5h16v6M7 11V8h4v3M13 11V8h4v3"/></symbol>
+    <symbol id="bath" viewBox="0 0 24 24"><path d="M2 11h20M4 11q0 8 5 8h6q5 0 5-8M6 11V6a3 3 0 0 1 6 0M10 6h4M8 19l-1 2M16 19l1 2"/></symbol>
+    <symbol id="area" viewBox="0 0 24 24"><path d="M10 3H3v18h18v-7M14 3h3M20 3h1v2M21 8v3M8 3v5H3"/></symbol>
+  </svg>
   <header class="site-header">
     <a class="brand" href="/" aria-label="Doral Rents home">
       <img class="brand-logo" src="/assets/images/doralrents-logo.png" alt="DoralRents.com">
     </a>
-    <?php if (!$owner || $listing): ?><a class="header-call" href="<?php echo h($phone_href); ?>"><?= $owner ? 'Call owner' : 'Call now' ?></a><?php endif; ?>
+    <?php if (!$owner || $listing): ?><a class="header-call" href="<?php echo h($phone_href); ?>"><svg aria-hidden="true"><use href="#call"/></svg><?= $owner ? 'Call owner' : 'Call now' ?></a><?php endif; ?>
   </header>
   <main class="detail-page">
     <a class="back-link" href="/">Back to Doral rentals</a>
@@ -60,25 +69,23 @@ $title = $address . ' | Doral Rental';
       <div class="alert"><?php echo h($error); ?></div>
     <?php else: ?>
       <section class="detail-hero">
-        <div class="detail-photo">
-          <?php if ($photo): ?><img src="<?php echo h($photo); ?>" alt="<?php echo h($address); ?>" onerror="this.parentElement.classList.add('is-empty'); this.remove()"><?php endif; ?>
-        </div>
+        <?php require __DIR__ . '/includes/gallery.php'; ?>
         <aside class="detail-summary">
           <?php if ($owner): ?><strong class="area-label">For rent by owner</strong><p><?= h($listing['propertySubType']) ?> · <?= h($listing['community'] ?: 'Doral') ?></p><?php endif; ?>
           <h1><?php echo h($address); ?></h1>
           <div class="detail-price"><?php echo h(money($listing['price'] ?? null)); ?>/mo</div>
           <div class="listing-meta">
-            <span><?php echo h($listing['bedrooms'] ?? '-'); ?> bd</span>
-            <span><?php echo h($listing['bathrooms'] ?? '-'); ?> ba</span>
-            <?php if (!empty($listing['livingArea'])): ?><span><?php echo number_format((float) $listing['livingArea']); ?> sqft</span><?php endif; ?>
+            <span><svg aria-hidden="true"><use href="#bed"/></svg><?php echo h($listing['bedrooms'] ?? '-'); ?> bd</span>
+            <span><svg aria-hidden="true"><use href="#bath"/></svg><?php echo h($listing['bathrooms'] ?? '-'); ?> ba</span>
+            <?php if (!empty($listing['livingArea'])): ?><span><svg aria-hidden="true"><use href="#area"/></svg><?php echo number_format((float) $listing['livingArea']); ?> sqft</span><?php endif; ?>
           </div>
           <p><?php echo h($listing['remarks'] ?? 'Ask about availability, showing times, application steps, and similar Doral rentals.'); ?></p>
-          <a class="button primary wide" href="<?php echo h($phone_href); ?>"><?= $owner ? 'Call owner' : 'Call now' ?></a>
-          <a class="button secondary wide" href="<?php echo h($sms_href); ?>"><?= $owner ? 'Text owner' : 'Text your questions' ?></a>
+          <a class="button primary wide" href="<?php echo h($phone_href); ?>"><svg aria-hidden="true"><use href="#call"/></svg><?= $owner ? 'Call owner' : 'Call now' ?></a>
+          <a class="button secondary wide" href="<?php echo h($sms_href); ?>"><svg aria-hidden="true"><use href="#message"/></svg><?= $owner ? 'Text owner' : 'Text your questions' ?></a>
           <?php if (!$owner): ?>
             <a class="button secondary wide" href="/inquire<?= h(listing_url($listing)) ?>">Request a tour</a>
           <?php else: ?>
-            <p>Posted directly by the owner. <a class="text-link" href="/for-rent-by-owner-doral#owner-checks">Check the rental before paying</a></p>
+            <p><a class="text-link" href="/for-rent-by-owner-doral#owner-checks">Safety tips for renters ↗</a></p>
             <a class="text-link" href="/report/<?= h($listing['query']['owner']) ?>">Report this rental</a>
           <?php endif; ?>
         </aside>
@@ -86,8 +93,8 @@ $title = $address . ' | Doral Rental';
     <?php endif; ?>
   </main>
   <?php if (!$owner || $listing): ?><div class="mobile-cta">
-    <a href="<?php echo h($phone_href); ?>"><?= $owner ? 'Call owner' : 'Call now' ?></a>
-    <a href="<?php echo h($sms_href); ?>"><?= $owner ? 'Text owner' : 'Text' ?></a>
+    <a href="<?php echo h($phone_href); ?>"><svg aria-hidden="true"><use href="#call"/></svg><?= $owner ? 'Call owner' : 'Call now' ?></a>
+    <a href="<?php echo h($sms_href); ?>"><svg aria-hidden="true"><use href="#message"/></svg><?= $owner ? 'Text owner' : 'Text' ?></a>
   </div><?php endif; ?>
 </body>
 </html>

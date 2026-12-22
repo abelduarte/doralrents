@@ -53,3 +53,21 @@ send_notifications($db, function ($message) use (&$sent) { $sent[] = $message; }
 verify(count($sent) === 2 && str_contains($sent[1]['body'], 'test@example.com'));
 verify(!$db->query('SELECT COUNT(*) FROM notifications')->fetchColumn());
 echo "Alert queue and retries passed.\n";
+verify($home['photos'] === [$home['photo']]);
+$payload = ['address'=>'Test gallery','price'=>2600,'ownerPhone'=>'+13055550101'];
+$images = ['first','cover','last'];
+$code = save_owner_gallery($db, $payload, $images, 1, 'local', time());
+$gallery = owner_rows()[0];
+verify($gallery['photos'] === [$gallery['photo'].'/0', $gallery['photo'], $gallery['photo'].'/2']);
+verify($db->query('SELECT photo FROM rentals WHERE expires>unixepoch()')->fetchColumn() === 'cover');
+verify($db->query('SELECT jpeg FROM rental_photos ORDER BY position')->fetchAll(PDO::FETCH_COLUMN) === ['first','last']);
+verify($db->query('SELECT COUNT(*) FROM notifications')->fetchColumn() === 1);
+foreach ([[[],0],[$images,3],[array_fill(0,13,'oversized'),0]] as [$files,$cover]) {
+    try {
+        save_owner_gallery($db, $payload, $files, $cover, 'local', time());
+        throw new RuntimeException('Invalid gallery accepted');
+    } catch (InvalidArgumentException $e) {}
+}
+$db->prepare('DELETE FROM rentals WHERE removal=?')->execute([hash('sha256',$code)]);
+verify(!$db->query('SELECT COUNT(*) FROM rental_photos')->fetchColumn());
+echo "Legacy photos, gallery order, cover, limits and deletion passed.\n";
