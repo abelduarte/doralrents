@@ -20,7 +20,7 @@
   }
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href^="tel:"], a[href^="sms:"]');
-    if (!link || !event.isTrusted) return;
+    if (!link || link.hasAttribute('data-owner') || !event.isTrusted) return;
     const method = link.protocol === 'tel:' ? 'call' : 'text';
     const data = { method, source, landing, page: location.pathname };
     (window.dataLayer ||= []).push({ event: 'contact_tap', ...data });

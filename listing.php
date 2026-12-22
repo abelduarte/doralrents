@@ -5,10 +5,13 @@ require_once __DIR__ . '/includes/bridge.php';
 function h($value): string { return htmlspecialchars((string) $value, ENT_QUOTES); }
 function money($value): string { return $value ? '$' . number_format((float) $value) : 'Price on request'; }
 
+require_once __DIR__ . '/includes/owners.php';
+$owner = array_key_exists('owner', $_GET);
+if ($owner) header('Cache-Control: private, no-store');
 $error = null;
 $listing = null;
 try {
-    $listing = fetch_listing_detail($bridge_dataset, $bridge_server_token, $_GET);
+    $listing = $owner ? (owner_rows((string) $_GET['owner'])[0] ?? null) : fetch_listing_detail($bridge_dataset, $bridge_server_token, $_GET);
     if (!$listing) {
         $error = 'This home may no longer be available.';
     }
@@ -16,6 +19,14 @@ try {
     $error = 'This home may no longer be available.';
 }
 
+if ($owner) {
+    if (!$listing) {
+        http_response_code(404);
+    } else {
+        $phone_href = 'tel:' . $listing['ownerPhone'];
+        $sms_href = 'sms:' . $listing['ownerPhone'];
+    }
+}
 $address = $listing ? ($listing['address'] ?? 'Doral rental') : 'Doral rental';
 $photo = $listing ? listing_photo($listing, $bridge_browser_token) : null;
 $title = $address . ' | Doral Rental';
@@ -33,25 +44,26 @@ $title = $address . ' | Doral Rental';
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
-  <script src="/assets/contact.js" defer></script>
+  <?php if (!$owner): ?><script src="/assets/contact.js" defer></script><?php endif; ?>
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="/" aria-label="Doral Rents home">
       <img class="brand-logo" src="/assets/images/doralrents-logo.png" alt="DoralRents.com">
     </a>
-    <a class="header-call" href="<?php echo h($phone_href); ?>">Call now</a>
+    <?php if (!$owner || $listing): ?><a class="header-call" href="<?php echo h($phone_href); ?>"><?= $owner ? 'Call owner' : 'Call now' ?></a><?php endif; ?>
   </header>
   <main class="detail-page">
     <a class="back-link" href="/">Back to Doral rentals</a>
     <?php if ($error): ?>
-      <div class="alert"><?php echo h($error); ?> Call now and ask for similar Doral rentals that fit your move.</div>
+      <div class="alert"><?php echo h($error); ?></div>
     <?php else: ?>
       <section class="detail-hero">
         <div class="detail-photo">
           <?php if ($photo): ?><img src="<?php echo h($photo); ?>" alt="<?php echo h($address); ?>" onerror="this.parentElement.classList.add('is-empty'); this.remove()"><?php endif; ?>
         </div>
         <aside class="detail-summary">
+          <?php if ($owner): ?><strong class="area-label">For rent by owner</strong><p><?= h($listing['propertySubType']) ?> · <?= h($listing['community'] ?: 'Doral') ?></p><?php endif; ?>
           <h1><?php echo h($address); ?></h1>
           <div class="detail-price"><?php echo h(money($listing['price'] ?? null)); ?>/mo</div>
           <div class="listing-meta">
@@ -60,15 +72,15 @@ $title = $address . ' | Doral Rental';
             <?php if (!empty($listing['livingArea'])): ?><span><?php echo number_format((float) $listing['livingArea']); ?> sqft</span><?php endif; ?>
           </div>
           <p><?php echo h($listing['remarks'] ?? 'Ask about availability, showing times, application steps, and similar Doral rentals.'); ?></p>
-          <a class="button primary wide" href="<?php echo h($phone_href); ?>">Call now</a>
-          <a class="button secondary wide" href="<?php echo h($sms_href); ?>">Text your questions</a>
+          <a class="button primary wide" href="<?php echo h($phone_href); ?>"><?= $owner ? 'Call owner' : 'Call now' ?></a>
+          <a class="button secondary wide" href="<?php echo h($sms_href); ?>"><?= $owner ? 'Text owner' : 'Text your questions' ?></a>
         </aside>
       </section>
     <?php endif; ?>
   </main>
-  <div class="mobile-cta">
-    <a href="<?php echo h($phone_href); ?>">Call now</a>
-    <a href="<?php echo h($sms_href); ?>">Text</a>
-  </div>
+  <?php if (!$owner || $listing): ?><div class="mobile-cta">
+    <a href="<?php echo h($phone_href); ?>"><?= $owner ? 'Call owner' : 'Call now' ?></a>
+    <a href="<?php echo h($sms_href); ?>"><?= $owner ? 'Text owner' : 'Text' ?></a>
+  </div><?php endif; ?>
 </body>
 </html>

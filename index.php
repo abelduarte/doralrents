@@ -13,24 +13,38 @@ if ($redirectPath !== null) {
 $pageData = current_landing_page($landingPages);
 $canonicalUrl = canonical_url($pageData['path']);
 require_once __DIR__ . '/includes/inventory.php';
+require_once __DIR__ . '/includes/owners.php';
 $filters = rental_filters($pageData, $_GET);
 $focused = !empty($pageData['focused']);
 $ownerGuide = !empty($pageData['owner_guide']);
+$ownerOnly = $ownerGuide || ($pageData['path'] === '/' && ($_GET['source'] ?? '') === 'owner');
+$focused = $focused || $ownerGuide;
 $sampleLimit = $focused ? 48 : (!empty($pageData['report']) ? 24 : 12);
 $idxError = false;
 $listings = [];
 $samples = [];
 $fetch = fn ($criteria, $size, $offset) => fetch_bridge_listings($bridge_dataset, $bridge_server_token, $criteria, $size, $offset);
+$ownerError = false;
+try {
+    $owners = owner_rows();
+} catch (Throwable $e) {
+    $owners = [];
+    $ownerError = true;
+    error_log('Owner feed unavailable: ' . $e->getMessage());
+}
+$sample = function ($criteria) use ($fetch, $sampleLimit, $owners, $ownerOnly, &$idxError) {
+    return combined_sample($criteria, $fetch, $sampleLimit, $owners, $ownerOnly, $idxError);
+};
 try {
     if (!empty($pageData['areas'])) {
-        $samples = area_samples($landingPages, $pageData['areas'], $fetch, $sampleLimit);
+        $samples = area_samples($landingPages, $pageData['areas'], $fetch, $sampleLimit, $sample);
         foreach ($samples as $area => $rows) {
             foreach ($rows as $row) {
                 $listings[] = ['areaLabel' => $area] + $row;
             }
         }
-    } elseif (!$ownerGuide) {
-        $listings = rental_sample($filters, $fetch, $sampleLimit);
+    } else {
+        $listings = $sample($filters);
     }
     $checked = new DateTimeImmutable('now', new DateTimeZone('America/New_York'));
 } catch (Throwable $e) {
@@ -125,6 +139,7 @@ $searchSnapshot = listing_search_snapshot($listings);
       <a href="/doral-condos-for-rent">Condos</a>
       <a href="/doral-townhomes-for-rent">Townhomes</a>
       <a href="/doral-rental-communities">Communities</a>
+      <a href="/for-rent-by-owner-doral">By owner</a>
     </nav>
     <a class="header-call" href="<?php echo h($phone_href); ?>">Call now</a>
   </header>
@@ -135,8 +150,11 @@ $searchSnapshot = listing_search_snapshot($listings);
         <h1><?php echo h($pageData['h1']); ?></h1>
         <p><?php echo h($pageData['intro']); ?></p>
         <div class="hero-actions">
-          <?php if ($toolsEnabled): ?>
-            <a class="button primary" href="<?= $ownerGuide ? '#owner-checks' : '#listings' ?>"><?= $ownerGuide ? 'Check a private rental' : 'Compare rentals' ?></a>
+          <?php if ($ownerGuide): ?>
+            <a class="button primary" href="#listings">Browse owner listings</a>
+            <a class="button secondary" href="/owners.php">List your rental</a>
+          <?php elseif ($toolsEnabled): ?>
+            <a class="button primary" href="#listings">Compare rentals</a>
             <a class="button secondary" href="#move-in">Estimate move-in costs</a>
           <?php else: ?>
           <a class="button primary" href="<?php echo h($phone_href); ?>">Call now</a>
@@ -147,7 +165,8 @@ $searchSnapshot = listing_search_snapshot($listings);
       <?php if ($toolsEnabled): ?>
         <aside class="search-panel overview">
           <?php if ($ownerGuide): ?>
-            <strong>Already have a quote?</strong>
+            <strong>Renting directly?</strong>
+            <a class="text-link" href="#owner-checks">Check a private rental</a>
             <p>Compare it with current asking rents for similar Doral homes.</p>
             <a class="text-link" href="/doral-rent-report">Open the Doral rent report</a>
           <?php elseif ($median): ?>
@@ -158,7 +177,7 @@ $searchSnapshot = listing_search_snapshot($listings);
           <?php else: ?>
             <strong><?= $idxError ? 'Feed temporarily unavailable' : 'No current matches' ?></strong>
           <?php endif; ?>
-          <?php if ($focused || !empty($pageData['report'])): ?>
+          <?php if (!$ownerGuide && ($focused || !empty($pageData['report']))): ?>
             <a class="text-link" href="#tour-guide"><?= $samples ? 'Compare walking routes and commutes' : 'Read the renter’s guide' ?></a>
           <?php endif; ?>
           <?php if (!$ownerGuide): ?><a class="text-link" href="<?= h($sms_href) ?>">Text us for new matches</a><?php endif; ?>
@@ -203,27 +222,29 @@ $searchSnapshot = listing_search_snapshot($listings);
             <?php endfor; ?>
           </select>
         </label>
+        <label class="tick"><input type="checkbox" name="source" value="owner" <?= $ownerOnly ? 'checked' : '' ?>>For rent by owner only</label>
         <button type="submit">Show Matching Homes</button>
+        <a class="text-link" href="/owners.php">Own a Doral home? List your rental</a>
       </form>
       <?php endif; ?>
     </section>
 
-    <?php if ($ownerGuide): ?>
-      <?php require __DIR__ . '/includes/owner-guide.php'; ?>
-      <div class="cost-wrap"><?php require __DIR__ . '/includes/costs.php'; ?></div>
-    <?php else: ?>
     <section class="results-section" id="listings">
       <div class="section-heading">
         <div>
-          <h2><?= !empty($pageData['report']) ? 'Doral asking rents by property type' : 'Current rental listings' ?></h2>
+          <h2><?= $ownerOnly ? 'Rentals by owner' : (!empty($pageData['report']) ? 'Doral asking rents by property type' : 'Current rental listings') ?></h2>
           <p><?php if (!$idxError): ?>Feed checked <time datetime="<?= $checked->format(DATE_ATOM) ?>"><?= $checked->format('M j, Y · g:i a T') ?></time>. Confirm availability before touring.<?php endif; ?></p>
         </div>
-        <a class="text-link" href="<?php echo h($phone_href); ?>">Get a shortlist</a>
+        <?php if ($ownerOnly): ?><a class="text-link" href="/owners.php">List your rental</a>
+        <?php else: ?><a class="text-link" href="<?php echo h($phone_href); ?>">Get a shortlist</a><?php endif; ?>
       </div>
 
+      <?php if ($ownerError): ?><div class="alert">Owner listings are temporarily unavailable.</div><?php endif; ?>
       <?php if ($idxError): ?>
-        <div class="alert">Homes are temporarily unavailable here. Call now and get help finding strong Doral options.</div>
-      <?php elseif (!$listings): ?>
+        <div class="alert">Broker listings are temporarily unavailable.</div>
+      <?php elseif (!$listings && $ownerOnly && !$ownerError): ?>
+        <div class="rent-table"><h3>No matching owner rentals right now</h3><a class="text-link" href="/">Browse all Doral rentals</a></div>
+      <?php elseif (!$listings && !$ownerOnly): ?>
         <div class="rent-table">
           <h3><?= !empty($filters['feature']) ? 'No verified matches in the latest listings' : 'No matching homes in the latest listings' ?></h3>
           <?php if (!empty($filters['feature'])): ?>
@@ -276,7 +297,7 @@ $searchSnapshot = listing_search_snapshot($listings);
           <?php require __DIR__ . '/includes/comparison.php'; ?>
         <?php endif; ?>
       <?php endif; ?>
-      <?php if ($toolsEnabled): require __DIR__ . '/includes/costs.php'; endif; ?>
+      <?php if ($toolsEnabled && !$ownerGuide): require __DIR__ . '/includes/costs.php'; endif; ?>
       <?php if ($listings): ?>
         <?php if ($focused): ?>
           <div class="refine" hidden>
@@ -306,6 +327,7 @@ $searchSnapshot = listing_search_snapshot($listings);
               </a>
               <div class="listing-body">
                 <?php if (isset($listing['areaLabel'])): ?><strong class="area-label"><?= h($listing['areaLabel']) ?></strong><?php endif; ?>
+                <?php if (isset($listing['ownerPhone'])): ?><strong class="area-label">For rent by owner</strong><?php endif; ?>
                 <div class="listing-topline">
                   <strong><?php echo h(money($listing['price'] ?? null)); ?>/mo</strong>
                   <span><?php echo h($listing['propertySubType'] ?? 'Rental'); ?></span>
@@ -333,7 +355,9 @@ $searchSnapshot = listing_search_snapshot($listings);
                 <?php endif; ?>
                 <div class="card-actions">
                   <a href="<?php echo h(listing_url($listing)); ?>">See details</a>
-                  <a href="<?php echo h($phone_href); ?>">Ask about it</a>
+                  <?php if (isset($listing['ownerPhone'])): ?>
+                    <a href="tel:<?= h($listing['ownerPhone']) ?>" data-owner>Call owner</a>
+                  <?php else: ?><a href="<?php echo h($phone_href); ?>">Ask about it</a><?php endif; ?>
                 </div>
               </div>
             </article>
@@ -342,6 +366,9 @@ $searchSnapshot = listing_search_snapshot($listings);
       <?php endif; ?>
     </section>
 
+    <?php if ($ownerGuide): ?>
+      <?php require __DIR__ . '/includes/owner-guide.php'; ?>
+      <div class="cost-wrap"><?php require __DIR__ . '/includes/costs.php'; ?></div>
     <?php endif; ?>
     <?php if (!empty($pageData['related_links']) || !empty($pageData['content_blocks']) || !empty($pageData['faqs'])): ?>
       <section class="guide-section" id="tour-guide">
@@ -359,8 +386,8 @@ $searchSnapshot = listing_search_snapshot($listings);
         <?php if (!empty($pageData['related_links'])): ?>
           <div class="related-guide">
             <div>
-              <h2><?= $ownerGuide ? 'Broker-listed rentals and market data' : 'Compare other Doral rentals' ?></h2>
-              <p><?= $ownerGuide ? 'These pages use a broker feed. Use them as price references or explore them if you are open to working with an agent.' : 'Narrow your search by bedroom count, monthly budget or community.' ?></p>
+              <h2><?= $ownerGuide ? 'More rentals and market data' : 'Compare other Doral rentals' ?></h2>
+              <p><?= $ownerGuide ? 'Compare asking rents across owner and broker listings.' : 'Narrow your search by bedroom count, monthly budget or community.' ?></p>
             </div>
             <div class="related-links">
               <?php foreach ($pageData['related_links'] as $link): ?>
@@ -411,6 +438,7 @@ $searchSnapshot = listing_search_snapshot($listings);
       </div>
     </section>
 
+    <?php if (!$ownerOnly): ?>
     <section class="agent-section">
       <img src="/assets/images/abel.jpg" alt="Local Doral rental agent">
       <div>
@@ -422,6 +450,7 @@ $searchSnapshot = listing_search_snapshot($listings);
         </div>
       </div>
     </section>
+    <?php endif; ?>
   </main>
 
   <footer>
@@ -429,9 +458,13 @@ $searchSnapshot = listing_search_snapshot($listings);
     <a href="<?php echo h($phone_href); ?>">Call now</a>
   </footer>
 
+  <?php if ($ownerOnly): ?>
+  <div class="mobile-cta"><a href="#listings">By owner</a><a href="/owners.php">List a home</a></div>
+  <?php else: ?>
   <div class="mobile-cta">
     <a href="<?php echo h($phone_href); ?>">Call now</a>
     <a href="<?php echo h($sms_href); ?>">Text</a>
   </div>
+  <?php endif; ?>
 </body>
 </html>

@@ -111,7 +111,7 @@ function rent_median(array $rows): ?float
     return ($prices[intdiv($n - 1, 2)] + $prices[intdiv($n, 2)]) / 2;
 }
 
-function area_samples(array $pages, array $keys, callable $fetch, int $limit): array
+function area_samples(array $pages, array $keys, callable $fetch, int $limit, ?callable $sample = null): array
 {
     $samples = [];
     foreach ($keys as $key) {
@@ -119,7 +119,7 @@ function area_samples(array $pages, array $keys, callable $fetch, int $limit): a
         $terms = explode('|', $page['query']['community']);
         $filters = rental_filters($page, []);
         $samples[$page['community']['name']] = array_values(array_filter(
-            rental_sample($filters, $fetch, $limit),
+            $sample ? $sample($filters) : rental_sample($filters, $fetch, $limit),
             static function ($row) use ($terms) {
                 foreach ($terms as $term) {
                     if (stripos($row['community'] ?? '', $term) !== false) {

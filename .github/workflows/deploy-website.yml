@@ -45,6 +45,8 @@ jobs:
           chmod 644 config.local.php
           php scripts/build-sitemap.php
           php .github/test-seo.php
+          php .github/test-owners.php
+          php -l owners.php && php -l owner-photo.php && php -l index.php && php -l listing.php
           node --check assets/contact.js
           node --check assets/rental-tools.js
           ARCHIVE_PATH="${RUNNER_TEMP}/${WEBSITE_ARCHIVE}"

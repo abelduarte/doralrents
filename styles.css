@@ -421,3 +421,16 @@ footer {
   .area-compare { padding: 12px; }
   .refine button { width: 100%; }
 }
+
+.owner-form { max-width: 760px; margin: 40px auto; padding: 0 18px 80px; overflow-wrap: anywhere; }
+.owner-form h1 { font-size: clamp(32px, 5vw, 52px); }
+.owner-form form, .owner-form details { margin: 18px 0; }
+.owner-form summary { cursor: pointer; }
+.owner-form img { width: 100%; max-height: 320px; object-fit: contain; }
+.owner-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(230px,100%),1fr)); gap: 14px; }
+.owner-form label, .owner-form input, .owner-form select, .owner-form textarea, .owner-fields { min-width: 0; }
+.owner-form textarea { border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-family: inherit; font-size: 16px; }
+.search-panel .tick { display: flex; align-items: center; text-transform: none; font-size: 14px; }
+.search-panel .tick input { width: 19px; height: 19px; min-height: 0; flex: none; }
+.owner-form input[type=file] { padding: 12px; }
+.detail-summary, .listing-body { overflow-wrap: anywhere; }

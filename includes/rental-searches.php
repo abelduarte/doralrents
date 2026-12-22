@@ -103,10 +103,10 @@ $landingPages[$comparisonSlug] = [
 $ownerSlug = 'for-rent-by-owner-doral';
 $landingPages[$ownerSlug] = [
     'path' => '/' . $ownerSlug, 'query' => ['q' => 'doral'], 'owner_guide' => true,
-    'title' => 'For Rent by Owner in Doral | How to Verify a Private Rental',
-    'h1' => 'Renting directly from an owner in Doral',
-    'description' => 'Looking for Doral homes for rent by owner? Check the address, verify who handles the lease and compare the asking rent before you pay.',
-    'intro' => 'Doral Rents is a broker-operated service. We have no verified owner-direct listings to display here. Use this checklist to evaluate a private rental you found elsewhere.',
+    'title' => 'For Rent by Owner in Doral | Browse or List a Rental',
+    'h1' => 'For rent by owner in Doral',
+    'description' => 'Find Doral rentals by owner, contact owners directly or list your own home. Compare asking rents and review the private rental checklist.',
+    'intro' => 'Browse homes posted by Doral owners. Call or text the owner directly to check availability and schedule a tour. Verify ownership before sending money.',
 ];
 $parentsByPage = array_map(fn ($entry) => $entry[3], $searches);
 $parentsByPage[$comparisonSlug] = array_merge($landingPages[$comparisonSlug]['areas'], ['doral-rental-communities', 'doral-rent-report']);
