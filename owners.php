@@ -41,7 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Service unavailable. Please try again later.';
     }
 }
-$title = 'List your Doral rental';
+$remove = isset($_GET['remove']) || ($_POST['action'] ?? '') === 'remove';
+$title = $remove ? 'Remove a rental' : 'List your rental';
+$features = ['pets'=>'Pets allowed','garage'=>'Garage','furnished'=>'Fully furnished','pool'=>'Pool','parking'=>'Assigned parking'];
+$previous = fn($key,$default='') => h(is_string($_POST[$key] ?? null) ? $_POST[$key] : $default);
 ?>
 <!doctype html>
 <html lang="en">
@@ -50,45 +53,108 @@ $title = 'List your Doral rental';
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,follow">
 <title><?= $title ?> | Doral Rents</title>
-<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/assets/owner-form.css">
+<script src="/assets/owner-form.js" defer></script>
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="/"><img class="brand-logo" src="/assets/images/doralrents-logo.png" alt="Doral Rents"></a>
-  <a class="text-link" href="/for-rent-by-owner-doral">By owner rentals</a>
+<header>
+  <a href="/"><img src="/assets/images/doralrents-logo.png" alt="Doral Rents"></a>
+  <a href="<?= $remove ? '/list-your-rental' : '/list-your-rental?remove' ?>"><?= $remove ? 'List your rental' : 'Remove a rental' ?></a>
 </header>
-<main class="owner-form">
-<h1><?= $title ?></h1>
-<?php if ($error): ?><p class="alert" role="alert"><?= h($error) ?></p><?php endif; ?>
 <?php if (isset($_SESSION['notice'])): ?>
-  <section class="search-panel" role="status"><strong><?= h($_SESSION['notice']) ?></strong>
-    <?php if (isset($_SESSION['code'])): ?><code><?= h($_SESSION['code']) ?></code><?php endif; ?>
-  </section>
-<?php unset($_SESSION['notice'], $_SESSION['code']); endif; ?>
-  <p>Renters call or text you directly. Your listing goes live immediately and expires after 30 days. Save the removal code to take it down sooner.</p>
-  <details id="remove"><summary class="text-link">Remove a rental</summary>
-    <form class="search-panel" method="post"><?php csrf(); ?><label>Private removal code<input name="code" required></label><button name="action" value="remove">Remove my listing</button></form>
-  </details>
-  <form class="search-panel" method="post" enctype="multipart/form-data">
+  <main class="single" role="status">
+    <h1><?= isset($_SESSION['code']) ? 'Your rental is live' : 'Listing removed' ?></h1>
+    <p><?= h($_SESSION['notice']) ?></p>
+    <?php if (isset($_SESSION['code'])): ?>
+      <code><?= h($_SESSION['code']) ?></code>
+      <button type="button" id="copy" hidden>Copy removal code</button>
+    <?php endif; ?>
+    <p><a href="/for-rent-by-owner-doral">Browse rentals by owner →</a></p>
+  </main>
+<?php unset($_SESSION['notice'], $_SESSION['code']); elseif ($remove): ?>
+  <main class="single"><h1>Remove a rental</h1>
+    <p>Enter the private code you received when you published your home.</p>
+    <?php if ($error): ?><p role="alert"><?= h($error) ?></p><?php endif; ?>
+    <form method="post"><?php csrf(); ?><label>Removal code<input name="code" required autocomplete="off"></label>
+    <button name="action" value="remove">Remove my listing</button></form>
+  </main>
+<?php else: ?>
+<main class="workspace">
+  <aside>
+    <h1>List your rental</h1>
+    <nav aria-label="Listing progress" hidden>
+      <?php foreach (['Property','Details','Photo & description','Review'] as $i=>$label): ?>
+        <button type="button" disabled><span><?= $i+1 ?></span><strong><?= $label ?></strong></button>
+      <?php endforeach; ?>
+    </nav>
+    <div class="note"><svg viewBox="0 0 32 36" aria-hidden="true"><path d="M16 2 30 7v8q0 12-14 19Q2 27 2 15V7Z M10 17l4 4 8-9"/></svg>Renters contact you directly. Your listing stays live for 30 days.</div>
+  </aside>
+  <form id="rental" method="post" enctype="multipart/form-data">
     <?php csrf(); ?>
-    <label>Street address and unit in Doral, FL<input required name="address" maxlength="140" placeholder="Street and unit only"></label>
-    <div class="owner-fields">
-      <label>Community<select name="community"><option value="">Other / none</option><?php foreach ($doralCommunities as $c): ?><option><?= h($c['name']) ?></option><?php endforeach; ?></select></label>
-      <label>Property type<select name="type" required><option value="">Choose type</option><?php foreach (OWNER_TYPES as $key=>$type): ?><option value="<?= $key ?>"><?= $type ?></option><?php endforeach; ?></select></label>
-      <?php foreach (['rent'=>['Monthly rent ($)',1,999999], 'size'=>['Sq ft (optional)',1,99999], 'beds'=>['Bedrooms (0 for studio)',0,20], 'baths'=>['Full baths',1,20], 'half'=>['Half baths',0,10]] as $key=>[$label,$min,$max]): ?>
-        <label><?= $label ?><input type="number" name="<?= $key ?>" min="<?= $min ?>" max="<?= $max ?>" <?= $key==='size' ? '' : 'required' ?> <?= $key==='half' ? 'value="0"' : '' ?>></label>
-      <?php endforeach; ?>
-      <label>Public US phone for calls and texts<input name="phone" type="tel" required maxlength="25" autocomplete="tel"></label>
-    </div>
-    <div class="owner-fields">
-      <?php foreach (['pets'=>'Pets allowed','garage'=>'Garage','furnished'=>'Fully furnished','pool'=>'Pool','parking'=>'Assigned parking'] as $key=>$label): ?>
-        <label class="tick"><input type="checkbox" name="<?= $key ?>"><?= $label ?></label>
-      <?php endforeach; ?>
-    </div>
-    <label>Description<textarea name="description" rows="5" required maxlength="2000" placeholder="Include availability, lease length, deposits and fees. Describe the home and its features."></textarea></label>
-    <label>Cover photo (JPG, PNG or WebP under 2 MB, up to 16 MP)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
-    <label class="tick"><input type="checkbox" name="consent" value="yes" required>I own this rental, have permission to use this photo and agree to publish my address, phone number and listing details.</label>
-    <button name="action" value="submit">Publish rental</button>
+    <?php if ($error): ?><p role="alert"><?= h($error) ?> Please reselect your photo before publishing.</p><?php endif; ?>
+    <section>
+      <h2 tabindex="-1">Tell us about your property</h2>
+      <p>Start with the address and type of home.</p>
+      <div class="street">
+        <label>Street address
+          <span class="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10q0 5-8 13Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <input name="address" autocomplete="address-line1" required maxlength="140" placeholder="Enter street address" value="<?= $previous('address') ?>"></span>
+        </label>
+        <label>Unit (optional)<input name="unit" autocomplete="address-line2" maxlength="24" placeholder="Apt, Suite, etc." value="<?= $previous('unit') ?>"></label>
+      </div>
+      <div class="pair">
+        <label>City<input value="Doral, FL" readonly></label>
+        <label>Community<select name="community">
+          <option value="">Select a community</option>
+          <?php foreach ($doralCommunities as $c): ?><option <?= ($_POST['community'] ?? '') === $c['name'] ? 'selected' : '' ?>><?= h($c['name']) ?></option><?php endforeach; ?>
+          <option value="">Other / none</option>
+        </select></label>
+      </div>
+      <fieldset><legend>Property type</legend>
+        <div class="types">
+        <?php foreach (['apartment'=>'Apartment','condo'=>'Condo','townhome'=>'Townhouse','home'=>'House'] as $key=>$label): ?>
+          <label><input type="radio" required name="type" value="<?= $key ?>" <?= ($_POST['type'] ?? '')===$key ? 'checked' : '' ?>>
+            <svg viewBox="0 0 120 86" aria-hidden="true"><use href="/assets/homes.svg#<?= $key ?>"/></svg><?= $label ?>
+          </label>
+        <?php endforeach; ?>
+        </div>
+      </fieldset>
+    </section>
+    <section>
+      <h2 tabindex="-1">Add the rental details</h2>
+      <p>Enter your asking rent and the number renters can call or text.</p>
+      <div class="pair">
+        <?php foreach (['rent'=>['Monthly rent ($)',1,999999], 'size'=>['Sq ft (optional)',1,99999], 'beds'=>['Bedrooms (0 for studio)',0,20], 'baths'=>['Full baths',1,20], 'half'=>['Half baths',0,10]] as $key=>[$label,$min,$max]): ?>
+          <label><?= $label ?><input type="number" name="<?= $key ?>" min="<?= $min ?>" max="<?= $max ?>" inputmode="numeric" <?= $key==='size' ? '' : 'required' ?> value="<?= $previous($key,$key==='half' ? '0':'') ?>"></label>
+        <?php endforeach; ?>
+        <label>Public US phone<input name="phone" type="tel" required maxlength="25" autocomplete="tel" placeholder="(305) 555-0100" value="<?= $previous('phone') ?>"></label>
+      </div>
+      <fieldset><legend>Features (optional)</legend><div class="checks">
+        <?php foreach ($features as $key=>$label): ?><label><input type="checkbox" name="<?= $key ?>" <?= isset($_POST[$key]) ? 'checked' : '' ?>><?= $label ?></label><?php endforeach; ?>
+      </div></fieldset>
+    </section>
+    <section>
+      <h2 tabindex="-1">Photo &amp; description</h2>
+      <p>Choose a bright, clear cover photo of your rental.</p>
+      <label class="upload">Cover photo
+        <small>JPG, PNG or WebP up to 2 MB and 16 megapixels</small>
+        <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+        <img alt="Cover preview" hidden>
+      </label>
+      <label>Description<textarea name="description" rows="5" required maxlength="2000" placeholder="Include availability, lease length, deposits, fees and what makes the home special."><?= $previous('description') ?></textarea></label>
+    </section>
+    <section>
+      <h2 tabindex="-1">Review your listing</h2>
+      <p>Your home will be published immediately for 30 days. Renters will see your phone number.</p>
+      <div id="preview" hidden><img alt="Rental cover"><div><strong></strong><h3></h3><p></p></div></div>
+      <label class="consent"><input type="checkbox" name="consent" value="yes" required>I own this rental, have permission to use this photo and agree to publish my address, phone number and listing details.</label>
+    </section>
+    <footer>
+      <button type="button" id="back" hidden>← Back</button>
+      <button type="button" id="next" hidden>Continue <span aria-hidden="true">→</span></button>
+      <button name="action" value="submit">Publish rental</button>
+    </footer>
   </form>
 </main>
+<?php endif; ?>
 </body></html>

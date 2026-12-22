@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="palm"><path d="M0 0v-42q-7-11-15-4M0-42q-2-13-10-14M0-42q2-14 10-15M0-42q10-12 16-4M0-42q9-4 12 9M0-42q-10-4-12 9"/></g>
+    <g id="tree"><path d="M0 0v-6c-8 0-8-9-5-11q0-11 5-11t5 11c4 2 4 11-5 11Z"/></g>
+    <g id="town"><path d="M0 0v-46l16-14 16 14V0M-2-45l18-16 18 16M10 0v-18h12V0M10-27v-15h12v15Zm6 0v-15"/></g>
+    <g id="windows"><path d="M0 0h8v10H0ZM20 0h8v10h-8ZM40 0h8v10h-8Z"/></g>
+  </defs>
+  <symbol id="apartment" viewBox="0 0 120 86">
+    <path d="M6 82h108M25 82V8h70v74M23 8V4h74v4ZM54 82V61h12v21M36 61h8v10h-8ZM76 61h8v10h-8Z"/>
+    <use href="#windows" x="36" y="17"/><use href="#windows" x="36" y="39"/>
+    <use href="#tree" x="15" y="82"/><use href="#tree" x="105" y="82"/>
+  </symbol>
+  <symbol id="condo" viewBox="0 0 120 86">
+    <path d="M4 82h112M25 82V14h56v68M36 14V5h34v9M43 82V65h20v17M53 65v17M5 82q0-8 6-8 3-10 14-4M81 75q6-2 9 7"/>
+    <path id="floor" d="M32 23h17v7H32ZM57 23h17v7H57Z"/><use href="#floor" y="15"/><use href="#floor" y="30"/>
+    <use href="#palm" x="101" y="82"/>
+  </symbol>
+  <symbol id="townhome" viewBox="0 0 120 86">
+    <path d="M1 82h118M2 82q0-7 5-6 1-7 5-6M108 70q5 0 5 6 5-1 5 6"/>
+    <use href="#town" x="12" y="82"/><use href="#town" x="44" y="82"/><use href="#town" x="76" y="82"/>
+  </symbol>
+  <symbol id="home" viewBox="0 0 120 86">
+    <path d="M5 82h110M24 82V54L53 34l30 20V82M15 53l38-26 38 26-5 4-33-23-33 23ZM34 82V61h12v21M57 60h17v12H57ZM65 60v12M5 82q0-7 6-7 2-10 13-4M83 72q8-6 11 2 6-1 7 8"/>
+    <use href="#palm" x="102" y="82"/>
+  </symbol>
+</svg>

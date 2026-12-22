@@ -104,7 +104,7 @@ function owner_payload(array $input, array $communities): array
     $full = $number('baths', 1, 20);
     $half = $number('half', 0, 10);
     return [
-        'address'=>$field('address', 140) . ', Doral, FL', 'community'=>$community,
+        'address'=>$field('address', 140) . (empty(trim((string)($input['unit'] ?? ''))) ? '' : ' #' . ltrim($field('unit', 24), '#')) . ', Doral, FL', 'community'=>$community,
         'ownerPhone'=>'+1' . $m[1], 'propertySubType'=>$type, 'price'=>$number('rent', 1, 999999),
         'bedrooms'=>$number('beds', 0, 20), 'fullBaths'=>$full, 'halfBaths'=>$half,
         'bathrooms'=>$full + $half / 2, 'livingArea'=>empty($input['size']) ? null : $number('size', 1, 99999),
@@ -160,7 +160,7 @@ function csrf(): void
 function owner_session(): void
 {
     header('Cache-Control: private, no-store');
-    header("Content-Security-Policy: frame-ancestors 'none'; form-action 'self'; default-src 'self'");
+    header("Content-Security-Policy: frame-ancestors 'none'; form-action 'self'; default-src 'self'; img-src 'self' blob:");
     session_name('doralowners');
     session_start(['use_strict_mode'=>1, 'cookie_secure'=>isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
         'cookie_httponly'=>true, 'cookie_samesite'=>'Lax']);

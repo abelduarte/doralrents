@@ -51,6 +51,7 @@ jobs:
           php -l scripts/send-notifications.php
           node --check assets/contact.js
           node --check assets/rental-tools.js
+          node --check assets/owner-form.js
           ARCHIVE_PATH="${RUNNER_TEMP}/${WEBSITE_ARCHIVE}"
           tar czf "${ARCHIVE_PATH}" --exclude='.git' --exclude='.github' -C "${GITHUB_WORKSPACE}" .
           mv "${ARCHIVE_PATH}" "${GITHUB_WORKSPACE}/${WEBSITE_ARCHIVE}"
