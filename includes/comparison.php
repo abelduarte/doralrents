@@ -28,7 +28,7 @@ ksort($groups, SORT_NATURAL | SORT_FLAG_CASE);
       <?php endforeach; ?>
     </tbody>
   </table>
-  <p>Source: Duarte Realty Group rental feed. This sample covers up to <?= $sampleLimit ?> recently updated Doral listings with photos that meet this search. Ranges use advertised monthly rent before fees and concessions. They do not represent signed leases or a citywide average.</p>
+  <p>Duarte Realty Group provides the rental feed. This sample covers up to <?= $sampleLimit ?> recently updated Doral listings with photos that meet this search. Ranges use advertised monthly rent before fees and concessions. They do not represent signed leases or a citywide average.</p>
   <?php if (empty($pageData['report'])): ?><a class="text-link" href="/doral-rent-report">Compare Doral rents by property type</a><?php endif; ?>
 </details>
 <?php endif; ?>

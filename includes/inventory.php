@@ -12,6 +12,7 @@ function rental_filters(array $page, array $input): array
         }
     } else {
         $filters['exact_beds'] = !empty($settings['beds']);
+        $filters['exact_baths'] = !empty($settings['baths']);
         $filters['exact_kind'] = !empty($settings['kind']);
         // Public "under" pages have an exclusive ceiling. The form uses inclusive maximums.
         if (!empty($settings['max_price'])) {
@@ -47,6 +48,13 @@ function listing_features(array $row): array
 function rental_matches(array $row, array $filters): bool
 {
     if (!empty($filters['exact_beds']) && (int) ($row['bedrooms'] ?? 0) !== (int) $filters['beds']) {
+        return false;
+    }
+    if (!empty($filters['exact_baths']) && (
+        !isset($row['fullBaths'], $row['halfBaths'], $row['bathrooms'])
+        || $row['fullBaths'] != $filters['baths'] || $row['halfBaths'] != 0
+        || $row['bathrooms'] != $filters['baths']
+    )) {
         return false;
     }
     if (!empty($filters['exact_kind'])) {
@@ -90,4 +98,37 @@ function rental_sample(array $filters, callable $fetch, int $limit = 12): array
         }
     }
     return array_values($matches);
+}
+
+function rent_median(array $rows): ?float
+{
+    $prices = array_filter(array_column($rows, 'price'), 'is_numeric');
+    if (!$prices) {
+        return null;
+    }
+    sort($prices, SORT_NUMERIC);
+    $n = count($prices);
+    return ($prices[intdiv($n - 1, 2)] + $prices[intdiv($n, 2)]) / 2;
+}
+
+function area_samples(array $pages, array $keys, callable $fetch, int $limit): array
+{
+    $samples = [];
+    foreach ($keys as $key) {
+        $page = $pages[$key];
+        $terms = explode('|', $page['query']['community']);
+        $filters = rental_filters($page, []);
+        $samples[$page['community']['name']] = array_values(array_filter(
+            rental_sample($filters, $fetch, $limit),
+            static function ($row) use ($terms) {
+                foreach ($terms as $term) {
+                    if (stripos($row['community'] ?? '', $term) !== false) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        ));
+    }
+    return $samples;
 }

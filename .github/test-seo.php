@@ -61,3 +61,23 @@ $results = rental_sample($one, function ($filters, $size, $offset) use ($unit) {
 });
 check(count($results) === 12 && $results[11]['id'] === 'unit-33', 'Deduplication and post-filter limit');
 echo count($urls) . " canonical pages, related links and inventory checks passed.\n";
+
+$house = ['bedrooms' => 3, 'propertySubType' => 'Single Family Residence', 'bathrooms' => 2, 'fullBaths' => 2, 'halfBaths' => 0];
+$layout = rental_filters($landingPages['3-bedroom-2-bath-houses-doral'], ['baths' => 1]);
+check(rental_matches($house, $layout), '3/2 home');
+foreach ([['halfBaths' => 1], ['fullBaths' => 1], ['halfBaths' => null], ['bathrooms' => 3], ['bedrooms' => 4], ['propertySubType' => 'Townhouse']] as $change) {
+    check(!rental_matches($change + $house, $layout), 'Reject incomplete or mismatched 3/2 layout');
+}
+$condo = ['bedrooms' => 2, 'propertySubType' => 'Condominium', 'price' => 2499];
+$budget = rental_filters($landingPages['2-bedroom-condos-under-2500-doral'], ['max_price' => 3000]);
+check(rental_matches($condo, $budget) && !rental_matches(['price' => 2500] + $condo, $budget), 'Two-bedroom budget');
+$furnished = rental_filters($landingPages['furnished-condos-doral'], []);
+check(rental_matches(['furnished' => 'Furnished'] + $condo, $furnished), 'Furnished condo');
+check(!rental_matches(['furnished' => 'Partially Furnished'] + $condo, $furnished), 'Partial furnishing');
+check(rent_median([]) === null && rent_median([['price' => 3], ['price' => 1]]) === 2.0, 'Median');
+$areas = area_samples($landingPages, $landingPages[$comparisonSlug]['areas'], fn () => [
+    ['id' => 'a', 'community' => 'Urbana'], ['id' => 'b', 'community' => 'Midtown at Doral'],
+    ['id' => 'c', 'community' => 'Another area'],
+], 48);
+check(array_column($areas['Downtown Doral'], 'id') === ['a'] && array_column($areas['Midtown Doral'], 'id') === ['b'], 'Neighborhood separation');
+echo "Rental guide and comparison checks passed.\n";

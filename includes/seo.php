@@ -441,10 +441,21 @@ $landingPages['doral-rent-report'] = [
     'query' => ['q' => 'doral'],
     'intro' => 'See how asking rents vary across recent Doral listings. Each comparison includes the number of homes behind it.',
     'report' => true,
+    'content_blocks' => [
+        [
+            'heading' => 'Is the asking rent competitive?',
+            'body' => 'Start with the same property type and bedroom count in the table. If a row has only one home, treat it as a single example. Compare floor area, parking and furnishings on the individual listings before using that price to negotiate.',
+        ],
+        [
+            'heading' => 'Compare the cost over a full lease',
+            'body' => 'A $2,500 monthly rent with one free month over a 12-month lease averages about $2,292 per month before fees. Ask which month receives the credit. Your first payment could still be the full $2,500.',
+        ],
+    ],
 ];
 
 $landingPages = array_merge($landingPages, $communityLandingPages);
 require __DIR__ . '/guides.php';
+require __DIR__ . '/rental-searches.php';
 
 function landing_request_path(): string
 {

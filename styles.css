@@ -375,3 +375,49 @@ footer {
 .rent-table th:first-child { text-align: left; overflow-wrap: anywhere; max-width: 42vw; }
 .rent-table tbody th { font-weight: 500; }
 .rent-table p { line-height: 1.55; color: var(--muted); }
+
+.resource-hero h1 { font-size: clamp(36px, 5vw, 66px); line-height: 1.04; }
+.overview strong { font-size: clamp(28px, 4vw, 48px); color: var(--green); line-height: 1.1; }
+.overview p, .features { margin: 0; color: var(--muted); line-height: 1.5; }
+.features, .area-label { font-size: 14px; margin-top: 10px; }
+.area-label { display: block; margin: 0 0 10px; color: var(--green); }
+#listings, #owner-checks, #move-in, #tour-guide { scroll-margin-top: 105px; }
+.cost-wrap { padding: 0 clamp(16px, 5vw, 64px); }
+.cost-fields, .refine:not([hidden]) {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.cost-fields label, .refine label:not([hidden]) {
+  display: grid;
+  flex: 1 1 155px;
+  min-width: 0;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.cost-fields input, .refine :is(input, select, button) {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  font: inherit;
+  font-size: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 10px;
+  background: white;
+  color: var(--ink);
+}
+.refine button { width: auto; background: var(--green); color: white; cursor: pointer; }
+.refine output, .costs output { flex-basis: 100%; color: var(--green); font-weight: 750; }
+.area-compare a { text-decoration: underline; color: var(--green); }
+.area-compare h2 { margin-top: 0; }
+.area-compare table { table-layout: fixed; }
+.area-compare th, .area-compare td { overflow-wrap: anywhere; }
+@media (max-width: 620px) {
+  .resource-hero h1 { font-size: clamp(30px, 9vw, 40px); }
+  .area-compare { padding: 12px; }
+  .refine button { width: 100%; }
+}
