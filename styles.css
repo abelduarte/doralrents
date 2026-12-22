@@ -361,3 +361,17 @@ footer {
   .mobile-cta a:first-child { background: var(--coral); color: #fff; }
   .mobile-cta a:last-child { background: var(--green); color: #fff; }
 }
+
+.rent-table {
+  margin: 0 0 24px;
+  padding: 18px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.rent-table summary { color: var(--green); cursor: pointer; font-weight: 700; }
+.rent-table table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: clamp(.8rem, 2vw, 1rem); }
+.rent-table th, .rent-table td { text-align: right; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.rent-table th:first-child { text-align: left; overflow-wrap: anywhere; max-width: 42vw; }
+.rent-table tbody th { font-weight: 500; }
+.rent-table p { line-height: 1.55; color: var(--muted); }

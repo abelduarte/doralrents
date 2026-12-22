@@ -1,0 +1,63 @@
+<?php
+require __DIR__ . '/../config.php';
+require __DIR__ . '/../includes/seo.php';
+require __DIR__ . '/../includes/bridge.php';
+require __DIR__ . '/../includes/inventory.php';
+
+function check(bool $ok, string $message): void
+{
+    if (!$ok) {
+        throw new RuntimeException($message);
+    }
+}
+
+$xml = simplexml_load_file(__DIR__ . '/../sitemap.xml');
+$urls = [];
+foreach ($xml->url as $url) {
+    $urls[] = (string) $url->loc;
+    check(!isset($url->lastmod), 'Unverified modification date');
+}
+check(count($urls) === count($landingPages), 'Sitemap size');
+foreach (['title', 'description', 'path'] as $field) {
+    check(count(array_unique(array_column($landingPages, $field))) === count($urls), "Duplicate $field");
+}
+foreach ($landingPages as $page) {
+    check(in_array(canonical_url($page['path']), $urls, true), $page['path']);
+    foreach (array_merge($page['related_links'] ?? [], $page['alternatives'] ?? []) as $link) {
+        check(in_array(canonical_url($link['path']), $urls, true), $link['path']);
+    }
+    $filters = rental_filters($page, ['beds' => '9', 'kind' => 'home']);
+    if (isset($page['query']['beds'])) {
+        check($filters['exact_beds'] && $filters['beds'] === $page['query']['beds'], 'Page bedroom override');
+    }
+}
+$form = rental_filters($landingPages[''], ['beds' => '2', 'max_price' => '$3,500']);
+check(empty($form['exact_beds']) && $form['max_price'] === '3500', 'Form minimums');
+$one = rental_filters($landingPages['1-bedroom-apartments-doral'], []);
+$unit = ['propertySubType' => 'Apartment', 'bedrooms' => 1, 'price' => 2499];
+check(rental_matches($unit, $one), 'One bed apartment');
+check(!rental_matches(['bedrooms' => 2] + $unit, $one), 'Too many beds');
+check(!rental_matches(['propertySubType' => 'Condominium'] + $unit, $one), 'Wrong type');
+check(!rental_matches(['price' => 2500] + $unit, rental_filters($landingPages['apartments-under-2500-doral'], [])), 'Exclusive ceiling');
+check(!rental_matches(['price' => 4000] + $unit, rental_filters($landingPages['luxury-condos-doral'], [])), 'Luxury condo');
+foreach ([
+    ['pet-friendly-apartments-doral', 'petsAllowed', ['Yes','Size Limit'], ['No','Yes']],
+    ['furnished-apartments-doral', 'furnished', 'Furnished', 'Unfurnished'],
+    ['doral-townhomes-with-garage', 'garageSpaces', 1, 0],
+] as [$slug, $field, $yes, $no]) {
+    $criteria = rental_filters($landingPages[$slug], []);
+    $row = ['propertySubType' => $field === 'garageSpaces' ? 'Townhouse' : 'Apartment'];
+    check(rental_matches([$field => $yes] + $row, $criteria), $slug);
+    check(!rental_matches([$field => $no] + $row, $criteria), "Negative $slug");
+    check(!rental_matches($row, $criteria), "Unknown $slug");
+}
+$results = rental_sample($one, function ($filters, $size, $offset) use ($unit) {
+    $batch = [];
+    for ($i = 0; $i < $size; $i++) {
+        $id = $offset + $i - ($offset ? 1 : 0);
+        $batch[] = ['id' => "unit-$id", 'bedrooms' => $id < 22 ? 2 : 1] + $unit;
+    }
+    return $batch;
+});
+check(count($results) === 12 && $results[11]['id'] === 'unit-33', 'Deduplication and post-filter limit');
+echo count($urls) . " canonical pages, related links and inventory checks passed.\n";

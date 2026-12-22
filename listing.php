@@ -33,6 +33,7 @@ $title = $address . ' | Doral Rental';
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <script src="/assets/contact.js" defer></script>
 </head>
 <body>
   <header class="site-header">

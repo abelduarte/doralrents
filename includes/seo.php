@@ -2,8 +2,6 @@
 
 require_once __DIR__ . '/communities.php';
 
-$sitemap_lastmod = '2026-07-13';
-
 $landingRedirects = [
     'townhomes-for-rent-in-doral' => '/doral-townhomes-for-rent',
     'townhouse-for-rent-in-doral' => '/doral-townhomes-for-rent',
@@ -126,7 +124,7 @@ $landingPages = [
         'h1' => 'Luxury condos in Doral',
         'description' => 'Compare upscale Doral condo rentals with strong amenities, locations, and finishes.',
         'query' => ['q' => 'doral', 'kind' => 'condo', 'min_price' => 3500],
-        'intro' => 'Focus on higher-end Doral condo rentals with stronger buildings, amenities, and layouts.',
+        'intro' => 'This search includes condominiums asking $3,500 a month or more. Compare parking assignments, building services and move-in costs before touring.',
     ],
     'luxury-townhomes-doral' => [
         'path' => '/luxury-townhomes-doral',
@@ -134,7 +132,7 @@ $landingPages = [
         'h1' => 'Luxury townhomes in Doral',
         'description' => 'Find premium Doral townhomes for rent with more space, privacy, and upgraded finishes.',
         'query' => ['q' => 'doral', 'kind' => 'townhome', 'min_price' => 3500],
-        'intro' => 'Compare upscale Doral townhomes when you want more space without losing a polished feel.',
+        'intro' => 'Compare townhomes asking $3,500 a month or more. Check the living area, garage access and outdoor space included with each lease.',
         'content_blocks' => [
             [
                 'heading' => 'What makes a Doral townhome feel luxury',
@@ -147,7 +145,7 @@ $landingPages = [
         'title' => 'Pet-Friendly Apartments in Doral | Rentals That Fit Your Pet',
         'h1' => 'Pet-friendly apartments in Doral',
         'description' => 'Find Doral rentals that may work for you and your pet, then confirm the rules before you apply.',
-        'query' => ['q' => 'doral', 'kind' => 'apartment'],
+        'query' => ['feature' => 'pets', 'q' => 'doral', 'kind' => 'apartment'],
         'intro' => 'Start with Doral apartment options and get help confirming pet rules before you apply.',
     ],
     'furnished-apartments-doral' => [
@@ -155,7 +153,7 @@ $landingPages = [
         'title' => 'Furnished Apartments in Doral | Move-In Ready Rentals',
         'h1' => 'Furnished apartments in Doral',
         'description' => 'Find Doral rentals and ask about furnished or move-in ready options.',
-        'query' => ['q' => 'doral', 'kind' => 'apartment'],
+        'query' => ['feature' => 'furnished', 'q' => 'doral', 'kind' => 'apartment'],
         'intro' => 'Shortlist Doral rentals that may fit a faster, easier move.',
     ],
     '1-bedroom-apartments-doral' => [
@@ -278,7 +276,7 @@ $landingPages = [
         'h1' => 'Apartments under $2,500 in Doral',
         'description' => 'Browse apartment-style rentals under $2,500 in Doral and ask which ones are worth touring.',
         'query' => ['q' => 'doral', 'kind' => 'apartment', 'max_price' => 2500],
-        'intro' => 'Focus on budget-friendly Doral apartments and condo-style rentals with real availability.',
+        'intro' => 'Compare apartments priced below $2,500 a month and check which fees are included.',
     ],
     'doral-townhomes-under-3500' => [
         'path' => '/doral-townhomes-under-3500',
@@ -331,8 +329,8 @@ $landingPages = [
         'path' => '/doral-townhomes-with-garage',
         'title' => 'Doral Townhomes with Garage | Rental Search Help',
         'h1' => 'Doral townhomes with garage',
-        'description' => 'Search Doral townhomes with garage or driveway parking and get help confirming parking, HOA rules, and availability.',
-        'query' => ['q' => 'doral', 'kind' => 'townhome'],
+        'description' => 'Search Doral townhomes with garage parking and get help confirming parking, HOA rules, and availability.',
+        'query' => ['feature' => 'garage', 'q' => 'doral', 'kind' => 'townhome'],
         'intro' => 'Find Doral townhomes where parking, garage access, and storage matter as much as bedroom count.',
         'content_blocks' => [
             [
@@ -433,13 +431,20 @@ foreach ($communitySearchLinks as $slug => $links) {
     foreach ($links as $target => $label) {
         $communityLandingPages[$key]['related_links'][] = ['path' => $landingPages[$target]['path'], 'label' => $label];
     }
-    $communityLandingPages[$key]['lastmod'] = '2026-12-03';
 }
 
-foreach (['doral-townhomes-for-rent', '3-bedroom-townhomes-doral', '4-bedroom-townhomes-doral', 'luxury-apartments-doral', 'doral-rental-communities', 'doral-townhomes-with-garage'] as $key) {
-    $landingPages[$key]['lastmod'] = '2026-12-03';
-}
+$landingPages['doral-rent-report'] = [
+    'path' => '/doral-rent-report',
+    'title' => 'Doral Rent Report | Asking Rents by Property Type and Bedroom',
+    'h1' => 'Doral rent report',
+    'description' => 'Compare asking rents in a sample of recent Doral listings by bedroom count and property type. See sample sizes and methodology.',
+    'query' => ['q' => 'doral'],
+    'intro' => 'See how asking rents vary across recent Doral listings. Each comparison includes the number of homes behind it.',
+    'report' => true,
+];
+
 $landingPages = array_merge($landingPages, $communityLandingPages);
+require __DIR__ . '/guides.php';
 
 function landing_request_path(): string
 {

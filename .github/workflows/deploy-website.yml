@@ -44,6 +44,8 @@ jobs:
           PY
           chmod 644 config.local.php
           php scripts/build-sitemap.php
+          php .github/test-seo.php
+          node --check assets/contact.js
           ARCHIVE_PATH="${RUNNER_TEMP}/${WEBSITE_ARCHIVE}"
           tar czf "${ARCHIVE_PATH}" --exclude='.git' --exclude='.github' -C "${GITHUB_WORKSPACE}" .
           mv "${ARCHIVE_PATH}" "${GITHUB_WORKSPACE}/${WEBSITE_ARCHIVE}"
@@ -79,4 +81,5 @@ jobs:
             tar xzf "$ARCHIVE_PATH" -C "$DEST"
             rm -f "$ARCHIVE_PATH"
             chmod 644 "$DEST/config.local.php"
+            echo "Doral Rents deployed at $(date -u +%FT%TZ)"
             EOF

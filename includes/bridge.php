@@ -77,10 +77,16 @@ function fetch_bridge_listings(string $dataset, string $serverToken, array $filt
         'beds' => $filters['beds'] ?? '',
         'baths' => $filters['baths'] ?? '',
         'community' => $filters['community'] ?? '',
+        'exact_beds' => (int) !empty($filters['exact_beds']),
+        'exact_kind' => (int) !empty($filters['exact_kind']),
+        'rental_features' => 1,
         'limit' => $limit,
         'offset' => $offset,
     ]);
-    return $response['listings'] ?? [];
+    if (!is_array($response['listings'] ?? null)) {
+        throw new RuntimeException('Missing rental results.');
+    }
+    return $response['listings'];
 }
 
 function fetch_listing_detail(string $dataset, string $serverToken, array $ids): ?array
