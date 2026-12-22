@@ -10,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_ORIGIN'] ?? '') !==
 
 $paths = array_column($landingPages, 'path');
 $paths[] = '/listing.php';
+$paths[] = '/rentals';
 $event = ['date' => gmdate('Y-m-d')];
 foreach (['method' => ['call', 'text'], 'source' => ['google_referral', 'other'], 'landing' => $paths, 'page' => $paths] as $key => $allowed) {
     if (!in_array($_POST[$key] ?? null, $allowed, true)) {

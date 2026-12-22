@@ -2,33 +2,27 @@
 require_once __DIR__ . '/includes/owners.php';
 require_once __DIR__ . '/includes/communities.php';
 owner_session();
-function h($value) { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE); }
-function csrf() { echo '<input type="hidden" name="csrf" value="' . h($_SESSION['csrf']) . '">'; }
-$review = isset($_GET['review']);
-$admin = $review && ($_SESSION['review'] ?? 0) > time();
+require_once __DIR__ . '/includes/view.php';
+if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/owners.php') {
+    $legacyAdmin = isset($_GET['review']);
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' || $_SERVER['REQUEST_METHOD'] === 'HEAD') {
+        header('Location: ' . ($legacyAdmin ? '/admin/listings' : '/list-your-rental'), true, 301);
+        exit;
+    }
+    if ($legacyAdmin) {
+        header('Location: /admin/listings', true, 303);
+        exit;
+    }
+}
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         $action = $_POST['action'] ?? '';
-        if ($review && $action === 'login') {
-            $key = trim((string) @file_get_contents(owner_directory() . '/review.key'));
-            if (!$key || !hash_equals($key, (string) ($_POST['key'] ?? ''))) throw new InvalidArgumentException('Invalid review key.');
-            session_regenerate_id(true);
-            $_SESSION['review'] = time() + 3600;
-        } elseif ($admin && $action === 'logout') {
-            unset($_SESSION['review']);
-        } elseif ($admin && in_array($action, ['publish','delete'], true)) {
-            $stmt = owner_db()->prepare($action === 'publish'
-                ? "UPDATE rentals SET published = unixepoch(), expires = unixepoch() + 2592000 WHERE published IS NULL AND expires > unixepoch() AND id = ?"
-                : 'DELETE FROM rentals WHERE id = ?');
-            $stmt->execute([$_POST['id']]);
-            if (!$stmt->rowCount()) throw new InvalidArgumentException('Listing unavailable or already processed.');
-            $_SESSION['notice'] = $action === 'publish' ? 'Published for 30 days.' : 'Listing removed.';
-        } elseif (!$review && $action === 'submit') {
+        if ($action === 'submit') {
             $code = submit_owner(owner_payload($_POST, $doralCommunities), $_FILES['photo'] ?? []);
-            $_SESSION['notice'] = 'Submitted for review. Save this private removal code now. You can use it below at any time.';
+            $_SESSION['notice'] = 'Your rental is live for 30 days. Save this private removal code now. You can use it below at any time.';
             $_SESSION['code'] = $code;
-        } elseif (!$review && $action === 'remove') {
+        } elseif ($action === 'remove') {
             $stmt = owner_db()->prepare('DELETE FROM rentals WHERE removal = ?');
             $stmt->execute([hash('sha256', trim((string) ($_POST['code'] ?? '')))]);
             if (!$stmt->rowCount()) throw new InvalidArgumentException('Check your removal code. The home may already be removed.');
@@ -37,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new InvalidArgumentException('Reload the page and sign in if needed.');
         }
         $_SESSION['csrf'] = bin2hex(random_bytes(24));
-        header('Location: /owners.php' . ($review ? '?review' : ''), true, 303);
+        header('Location: /list-your-rental', true, 303);
         exit;
     } catch (InvalidArgumentException $e) {
         $error = $e->getMessage();
@@ -47,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Service unavailable. Please try again later.';
     }
 }
-$title = $review ? 'Review owner listings' : 'List your Doral rental';
+$title = 'List your Doral rental';
 ?>
 <!doctype html>
 <html lang="en">
@@ -71,29 +65,7 @@ $title = $review ? 'Review owner listings' : 'List your Doral rental';
     <?php if (isset($_SESSION['code'])): ?><code><?= h($_SESSION['code']) ?></code><?php endif; ?>
   </section>
 <?php unset($_SESSION['notice'], $_SESSION['code']); endif; ?>
-<?php if ($admin): ?>
-  <form method="post"><?php csrf(); ?><button class="button secondary" name="action" value="logout">Sign out</button></form>
-  <p>Before publishing, call the number, confirm ownership and the Doral address, and review the photo, terms and description. Remove any duplicate, misleading or discriminatory listing.</p>
-  <?php $queue = owner_rows(null, true); if (!$queue): ?><p>No submissions yet.</p><?php endif; ?>
-  <?php foreach (array_reverse($queue) as $row): ?>
-    <form method="post" class="search-panel">
-      <?php csrf(); ?><input type="hidden" name="id" value="<?= h($row['query']['owner']) ?>">
-      <strong><?= $row['published'] ? 'Live' : 'Pending' ?> · expires <?= gmdate('M j, Y', $row['expires']) ?></strong>
-      <img src="<?= h($row['photo']) ?>&amp;review" alt="Submitted rental">
-      <h2><?= h($row['address']) ?> · $<?= $row['price'] ?>/mo</h2>
-      <div><?= h($row['community']) ?> · <?= h($row['propertySubType']) ?> · <?= $row['bedrooms'] ?> bd · <?= $row['fullBaths'] ?> full, <?= $row['halfBaths'] ?> half baths · <?= $row['livingArea'] ?: '—' ?> sqft</div>
-      <div><?= h(implode(' · ', array_filter([$row['furnished'], $row['petsAllowed'] ? 'Pets' : '', $row['garageYN'] ? 'Garage' : '', ...$row['amenities'], ...$row['parkingFeatures']]))) ?></div>
-      <div><?= h($row['remarks']) ?></div>
-      <a class="text-link" href="tel:<?= h($row['ownerPhone']) ?>"><?= h($row['ownerPhone']) ?></a>
-      <?php if (!$row['published']): ?><button name="action" value="publish">Approve and publish</button>
-      <?php else: ?><a class="text-link" href="/listing.php?owner=<?= h($row['query']['owner']) ?>">View live listing</a><?php endif; ?>
-      <details><summary>Remove listing</summary><button name="action" value="delete">Confirm permanent removal</button></details>
-    </form>
-  <?php endforeach; ?>
-<?php elseif ($review): ?>
-  <form class="search-panel" method="post"><?php csrf(); ?><label>Review key<input type="password" name="key" required></label><button name="action" value="login">Sign in</button></form>
-<?php else: ?>
-  <p>Renters call or text you directly. We review submissions before publishing and may call you to confirm the details. Pending requests expire after 14 days. Approved homes appear for 30 days.</p>
+  <p>Renters call or text you directly. Your listing goes live immediately and expires after 30 days. Save the removal code to take it down sooner.</p>
   <details id="remove"><summary class="text-link">Remove a rental</summary>
     <form class="search-panel" method="post"><?php csrf(); ?><label>Private removal code<input name="code" required></label><button name="action" value="remove">Remove my listing</button></form>
   </details>
@@ -116,8 +88,7 @@ $title = $review ? 'Review owner listings' : 'List your Doral rental';
     <label>Description<textarea name="description" rows="5" required maxlength="2000" placeholder="Include availability, lease length, deposits and fees. Describe the home and its features."></textarea></label>
     <label>Cover photo (JPG, PNG or WebP under 2 MB, up to 16 MP)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
     <label class="tick"><input type="checkbox" name="consent" value="yes" required>I own this rental, have permission to use this photo and agree to publish my address, phone number and listing details.</label>
-    <button name="action" value="submit">Submit for review</button>
+    <button name="action" value="submit">Publish rental</button>
   </form>
-<?php endif; ?>
 </main>
 </body></html>

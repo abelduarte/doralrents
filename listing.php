@@ -2,8 +2,7 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/bridge.php';
 
-function h($value): string { return htmlspecialchars((string) $value, ENT_QUOTES); }
-function money($value): string { return $value ? '$' . number_format((float) $value) : 'Price on request'; }
+require_once __DIR__ . '/includes/view.php';
 
 require_once __DIR__ . '/includes/owners.php';
 $owner = array_key_exists('owner', $_GET);
@@ -19,13 +18,15 @@ try {
     $error = 'This home may no longer be available.';
 }
 
-if ($owner) {
-    if (!$listing) {
-        http_response_code(404);
-    } else {
-        $phone_href = 'tel:' . $listing['ownerPhone'];
-        $sms_href = 'sms:' . $listing['ownerPhone'];
-    }
+if (!$listing) {
+    http_response_code(404);
+} elseif (explode('?', $_SERVER['REQUEST_URI'], 2)[0] !== listing_url($listing)) {
+    header('Location: ' . listing_url($listing), true, 301);
+    exit;
+}
+if ($owner && $listing) {
+    $phone_href = 'tel:' . $listing['ownerPhone'];
+    $sms_href = 'sms:' . $listing['ownerPhone'];
 }
 $address = $listing ? ($listing['address'] ?? 'Doral rental') : 'Doral rental';
 $photo = $listing ? listing_photo($listing, $bridge_browser_token) : null;
@@ -44,7 +45,7 @@ $title = $address . ' | Doral Rental';
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
-  <?php if (!$owner): ?><script src="/assets/contact.js" defer></script><?php endif; ?>
+  <?php if (!$owner): ?><script src="/assets/contact.js?v=2" defer></script><?php endif; ?>
 </head>
 <body>
   <header class="site-header">
@@ -74,6 +75,12 @@ $title = $address . ' | Doral Rental';
           <p><?php echo h($listing['remarks'] ?? 'Ask about availability, showing times, application steps, and similar Doral rentals.'); ?></p>
           <a class="button primary wide" href="<?php echo h($phone_href); ?>"><?= $owner ? 'Call owner' : 'Call now' ?></a>
           <a class="button secondary wide" href="<?php echo h($sms_href); ?>"><?= $owner ? 'Text owner' : 'Text your questions' ?></a>
+          <?php if (!$owner): ?>
+            <a class="button secondary wide" href="/inquire<?= h(listing_url($listing)) ?>">Request a tour</a>
+          <?php else: ?>
+            <p>Posted directly by the owner. <a class="text-link" href="/for-rent-by-owner-doral#owner-checks">Check the rental before paying</a></p>
+            <a class="text-link" href="/report/<?= h($listing['query']['owner']) ?>">Report this rental</a>
+          <?php endif; ?>
         </aside>
       </section>
     <?php endif; ?>

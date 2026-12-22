@@ -46,7 +46,8 @@ jobs:
           php scripts/build-sitemap.php
           php .github/test-seo.php
           php .github/test-owners.php
-          php -l owners.php && php -l owner-photo.php && php -l index.php && php -l listing.php
+          for file in *.php includes/*.php; do php -l "$file"; done
+          php .github/test-inbox.php
           node --check assets/contact.js
           node --check assets/rental-tools.js
           ARCHIVE_PATH="${RUNNER_TEMP}/${WEBSITE_ARCHIVE}"

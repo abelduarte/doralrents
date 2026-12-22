@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:#183831;font:15px/1.5 system-ui,sans-serif}
+main,header div{width:min(960px,92%);margin:auto}
+main{padding:24px 0 72px}
+header{background:white;border-bottom:1px solid #dce6e1}
+header div,nav,.tools,.actions,.links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header div{justify-content:space-between;padding:16px 0}
+header img{width:min(50vw,210px)}
+nav{gap:24px;border-bottom:1px solid #d4dfdb}
+nav a{padding:10px 0;border-bottom:3px solid transparent}
+nav [aria-current]{border-color:#d85840}
+b,.tag{display:inline-block;font-size:13px;background:#dcefe6;color:#115544;padding:3px 9px;border-radius:20px;margin:0 4px}
+a,summary{color:#115544;font-weight:650;text-decoration:none;cursor:pointer}
+a:hover{text-decoration:underline}
+h1,h2{line-height:1.2;margin:18px 0 8px;letter-spacing:-.03em}
+h2{font-size:21px}
+p{margin:8px 0 16px;white-space:pre-line;color:#465f57}
+.login,article{padding:clamp(16px,3vw,30px);margin:16px 0;background:white;border-radius:14px;border:1px solid #dbe5e1;overflow-wrap:anywhere}
+.login{max-width:440px;margin:10vh auto;box-shadow:0 15px 35px #173b3412}
+.login button,.login input{width:100%;margin-top:12px}
+button,input,select,textarea{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid #c4d2cd;color:inherit;background:white;min-width:0;max-width:100%}
+button{background:#105342;color:white;font-weight:650;cursor:pointer;border-color:transparent}
+button:hover{filter:brightness(.91)}
+.plain{color:#105342;background:white;border-color:#c4d2cd}
+label{display:grid;font-weight:600;gap:4px;min-width:0}
+textarea{resize:vertical;font-weight:400}
+.tools input,.notes{flex:1 1 260px}
+.actions{border-top:1px solid #e3eae7;margin-top:20px;padding-top:16px;align-items:end}
+summary{padding:10px 0;color:#a73627}
+.danger{background:#a73627}
+.flag,[role=alert],[role=status]{padding:12px;border-radius:8px;background:#ffebdf;color:#923421}
+[role=status]{background:#dcefe6;color:#105342}
+.home{display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px}
+.home img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+@media(max-width:640px){.home{grid-template-columns:minmax(0,1fr)}nav{gap:10px}nav b{display:block;margin:4px 0}.notes{flex-basis:100%}input,select,textarea{font-size:16px}}

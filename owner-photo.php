@@ -1,5 +1,9 @@
 <?php
 require_once __DIR__ . '/includes/owners.php';
+if (str_starts_with($_SERVER['REQUEST_URI'], '/owner-photo.php') && preg_match('/^[a-f0-9]{32}$/D', $_GET['id'] ?? '')) {
+    header('Location: /rental-photos/' . $_GET['id'] . (isset($_GET['review']) ? '?review' : ''), true, 301);
+    exit;
+}
 $review = false;
 if (isset($_GET['review'])) {
     owner_session();

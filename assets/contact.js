@@ -1,7 +1,8 @@
 // Record contact intent only. Never send a phone number, listing ID or full referrer.
 (() => {
   let source = 'other';
-  let landing = location.pathname;
+  const page = location.pathname.startsWith('/rentals/') ? '/rentals' : location.pathname;
+  let landing = page;
   try {
     const referrer = document.referrer && new URL(document.referrer);
     if (referrer && referrer.origin === location.origin) {
@@ -22,9 +23,9 @@
     const link = event.target.closest('a[href^="tel:"], a[href^="sms:"]');
     if (!link || link.hasAttribute('data-owner') || !event.isTrusted) return;
     const method = link.protocol === 'tel:' ? 'call' : 'text';
-    const data = { method, source, landing, page: location.pathname };
+    const data = { method, source, landing, page };
     (window.dataLayer ||= []).push({ event: 'contact_tap', ...data });
-    fetch('/contact-event.php', {
+    fetch('/contact-event', {
       method: 'POST', body: new URLSearchParams(data), keepalive: true,
       referrerPolicy: 'no-referrer', credentials: 'omit'
     }).catch(() => {});

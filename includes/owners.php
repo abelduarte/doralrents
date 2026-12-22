@@ -1,5 +1,6 @@
 <?php
 
+const OWNER_LIFETIME = 30 * 86400;
 const OWNER_TYPES = ['apartment'=>'Apartment', 'condo'=>'Condominium', 'townhome'=>'Townhouse', 'home'=>'Single Family Residence'];
 
 function owner_directory(): string
@@ -34,7 +35,7 @@ function owner_rows(?string $id = null, bool $review = false): array
         $key = $record['id'];
         $rows[] = [
             'id'=>'owner-' . $key, 'query'=>['owner'=>$key],
-            'photo'=>'/owner-photo.php?id=' . $key,
+            'photo'=>'/rental-photos/' . $key,
             'published'=>$record['published'], 'expires'=>$record['expires'],
         ] + json_decode($record['payload'], true, 512, JSON_THROW_ON_ERROR);
     }
@@ -136,17 +137,22 @@ function submit_owner(array $payload, array $file): string
     $ip = hash('sha256', $_SERVER['REMOTE_ADDR']);
     $check = $db->prepare('SELECT COUNT(*) FROM rentals WHERE created > ? AND submitter = ?');
     $check->execute([$now - 3600, $ip]);
-    if ($check->fetchColumn() >= 5 || $db->query('SELECT COUNT(*) FROM rentals WHERE published IS NULL')->fetchColumn() >= 250) {
+    if ($check->fetchColumn() >= 5 || $db->query('SELECT COUNT(*) FROM rentals WHERE created > unixepoch() - 3600')->fetchColumn() >= 250) {
         throw new InvalidArgumentException('Submission limit reached. Please try again later.');
     }
     $code = bin2hex(random_bytes(16));
-    $stmt = $db->prepare('INSERT INTO rentals (id, created, expires, submitter, removal, payload, photo) VALUES (?,?,?,?,?,?,?)');
-    foreach ([bin2hex(random_bytes(16)), $now, $now + 14*86400, $ip, hash('sha256', $code), json_encode($payload, JSON_THROW_ON_ERROR)] as $i=>$value) {
+    $stmt = $db->prepare('INSERT INTO rentals (id, created, published, expires, submitter, removal, payload, photo) VALUES (?,?,?,?,?,?,?,?)');
+    foreach ([bin2hex(random_bytes(16)), $now, $now, $now + OWNER_LIFETIME, $ip, hash('sha256', $code), json_encode($payload, JSON_THROW_ON_ERROR)] as $i=>$value) {
         $stmt->bindValue($i+1, $value);
     }
-    $stmt->bindValue(7, owner_jpeg($file), PDO::PARAM_LOB);
+    $stmt->bindValue(8, owner_jpeg($file), PDO::PARAM_LOB);
     $stmt->execute();
     return $code;
+}
+
+function csrf(): void
+{
+    echo '<input type="hidden" name="csrf" value="' . $_SESSION['csrf'] . '">';
 }
 
 function owner_session(): void

@@ -1,4 +1,9 @@
 <?php
+require_once __DIR__ . '/includes/routes.php';
+if ($handler = dispatch_site_route()) {
+    require $handler;
+    exit;
+}
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/seo.php';
 require_once __DIR__ . '/includes/bridge.php';
@@ -53,8 +58,7 @@ try {
 $median = rent_median($listings);
 $toolsEnabled = $focused || $ownerGuide || !empty($pageData['report']);
 
-function h($value): string { return htmlspecialchars((string) $value, ENT_QUOTES); }
-function money($value): string { return $value ? '$' . number_format((float) $value) : 'Price on request'; }
+require_once __DIR__ . '/includes/view.php';
 function listing_search_snapshot(array $listings): array
 {
     $prices = [];
@@ -126,7 +130,7 @@ $searchSnapshot = listing_search_snapshot($listings);
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
   <link rel="stylesheet" href="/styles.css">
-  <script src="/assets/contact.js" defer></script>
+  <script src="/assets/contact.js?v=2" defer></script>
   <?php if ($toolsEnabled): ?><script src="/assets/rental-tools.js" defer></script><?php endif; ?>
 </head>
 <body>
@@ -152,13 +156,13 @@ $searchSnapshot = listing_search_snapshot($listings);
         <div class="hero-actions">
           <?php if ($ownerGuide): ?>
             <a class="button primary" href="#listings">Browse owner listings</a>
-            <a class="button secondary" href="/owners.php">List your rental</a>
+            <a class="button secondary" href="/list-your-rental">List your rental</a>
           <?php elseif ($toolsEnabled): ?>
             <a class="button primary" href="#listings">Compare rentals</a>
             <a class="button secondary" href="#move-in">Estimate move-in costs</a>
           <?php else: ?>
           <a class="button primary" href="<?php echo h($phone_href); ?>">Call now</a>
-          <a class="button secondary" href="<?php echo h($sms_href); ?>">Text your move date</a>
+          <a class="button secondary" href="/inquire">Request a shortlist</a>
           <?php endif; ?>
         </div>
       </div>
@@ -224,7 +228,7 @@ $searchSnapshot = listing_search_snapshot($listings);
         </label>
         <label class="tick"><input type="checkbox" name="source" value="owner" <?= $ownerOnly ? 'checked' : '' ?>>For rent by owner only</label>
         <button type="submit">Show Matching Homes</button>
-        <a class="text-link" href="/owners.php">Own a Doral home? List your rental</a>
+        <a class="text-link" href="/list-your-rental">Own a Doral home? List your rental</a>
       </form>
       <?php endif; ?>
     </section>
@@ -235,8 +239,8 @@ $searchSnapshot = listing_search_snapshot($listings);
           <h2><?= $ownerOnly ? 'Rentals by owner' : (!empty($pageData['report']) ? 'Doral asking rents by property type' : 'Current rental listings') ?></h2>
           <p><?php if (!$idxError): ?>Feed checked <time datetime="<?= $checked->format(DATE_ATOM) ?>"><?= $checked->format('M j, Y · g:i a T') ?></time>. Confirm availability before touring.<?php endif; ?></p>
         </div>
-        <?php if ($ownerOnly): ?><a class="text-link" href="/owners.php">List your rental</a>
-        <?php else: ?><a class="text-link" href="<?php echo h($phone_href); ?>">Get a shortlist</a><?php endif; ?>
+        <?php if ($ownerOnly): ?><a class="text-link" href="/list-your-rental">List your rental</a>
+        <?php else: ?><a class="text-link" href="/inquire">Get a shortlist</a><?php endif; ?>
       </div>
 
       <?php if ($ownerError): ?><div class="alert">Owner listings are temporarily unavailable.</div><?php endif; ?>
@@ -459,7 +463,7 @@ $searchSnapshot = listing_search_snapshot($listings);
   </footer>
 
   <?php if ($ownerOnly): ?>
-  <div class="mobile-cta"><a href="#listings">By owner</a><a href="/owners.php">List a home</a></div>
+  <div class="mobile-cta"><a href="#listings">By owner</a><a href="/list-your-rental">List a home</a></div>
   <?php else: ?>
   <div class="mobile-cta">
     <a href="<?php echo h($phone_href); ?>">Call now</a>

@@ -13,13 +13,18 @@ function listing_token(array $listing): string
 function listing_url(array $listing): string
 {
     $params = $listing['query'] ?? [];
-    if (empty($params)) {
-        $token = listing_token($listing);
-        if ($token) {
-            $params['id'] = $token;
-        }
+    $address = strtolower($listing['address'] ?? '');
+    $slug = trim(substr(preg_replace('/[^a-z0-9]+/', '-', $address), 0, 110), '-') ?: 'doral';
+    if (isset($params['owner'])) {
+        $token = 'owner-' . $params['owner'];
+    } elseif (!empty($params['listingId'])) {
+        $token = 'mls-' . $params['listingId'];
+    } elseif (!empty($params['idnum'])) {
+        $token = 'number-' . $params['idnum'];
+    } else {
+        $token = 'id-' . ($params['key'] ?? $params['id'] ?? listing_token($listing));
     }
-    return '/listing.php?' . http_build_query($params);
+    return '/rentals/' . $slug . '/' . rawurlencode($token);
 }
 
 function listing_photo(array $listing, string $browserToken): ?string
