@@ -14,11 +14,11 @@ while (($line = fgets(STDIN)) !== false) {
     if (!isset($event['date'], $event['landing'], $event['method'], $event['source'])) {
         continue;
     }
-    $key = implode("\t", [$event['date'], $event['landing'], $event['source'], $event['method']]);
+    $key = implode("\t", [$event['date'], $event['landing'], $event['source'], $event['method'], $event['viewport'] ?? 'unknown']);
     $totals[$key] = ($totals[$key] ?? 0) + 1;
 }
 ksort($totals);
-echo "UTC date\tLanding page\tSource\tMethod\tTaps\n";
+echo "UTC date\tLanding page\tSource\tMethod\tViewport\tEvents\n";
 foreach ($totals as $key => $count) {
     echo "$key\t$count\n";
 }

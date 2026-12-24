@@ -26,6 +26,11 @@ function owner_db(): PDO
             rental TEXT NOT NULL REFERENCES rentals(id) ON DELETE CASCADE,
             position INTEGER NOT NULL, jpeg BLOB NOT NULL, PRIMARY KEY(rental, position)
         )');
+        $db->exec('CREATE TABLE IF NOT EXISTS search_reviews (
+            rental TEXT PRIMARY KEY REFERENCES rentals(id) ON DELETE CASCADE
+        );
+        CREATE TRIGGER IF NOT EXISTS revoke_hidden_review AFTER UPDATE OF published ON rentals
+        WHEN NEW.published IS NULL BEGIN DELETE FROM search_reviews WHERE rental=NEW.id; END');
         notification_queue($db);
     }
     return $db;
@@ -33,7 +38,7 @@ function owner_db(): PDO
 
 function owner_rows(?string $id = null, bool $review = false): array
 {
-    $sql = 'SELECT id, payload, published, expires FROM rentals WHERE expires > ?';
+    $sql = 'SELECT id, payload, published, expires, id IN (SELECT rental FROM search_reviews) AS reviewed FROM rentals WHERE expires > ?';
     if (!$review) $sql .= ' AND published IS NOT NULL';
     if ($id !== null) $sql .= ' AND id = ?';
     $stmt = owner_db()->prepare($sql . ' ORDER BY published DESC, created DESC');
@@ -50,10 +55,16 @@ function owner_rows(?string $id = null, bool $review = false): array
         $rows[] = [
             'id'=>'owner-' . $key, 'query'=>['owner'=>$key],
             'photo'=>$cover, 'photos'=>$photos,
-            'published'=>$record['published'], 'expires'=>$record['expires'],
+            'reviewed'=>(bool) $record['reviewed'], 'published'=>$record['published'], 'expires'=>$record['expires'],
         ] + $data;
     }
     return $rows;
+}
+
+function owner_search_ready(array $row): bool
+{
+    return !empty($row['published']) && $row['expires'] > time()
+        && count($row['photos']) >= 2 && str_word_count(trim($row['remarks'] ?? '')) >= 25;
 }
 
 function owner_matches(array $row, array $filters): bool

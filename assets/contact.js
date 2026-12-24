@@ -1,7 +1,8 @@
-// Record contact intent only. Never send a phone number, listing ID or full referrer.
+// Record contact intent and successful inquiries. Never send a phone number, listing ID or full referrer.
 (() => {
   let source = 'other';
-  const page = location.pathname.startsWith('/rentals/') ? '/rentals' : location.pathname;
+  const page = location.pathname.startsWith('/rentals/') ? '/rentals'
+    : location.pathname.startsWith('/inquire/') ? '/inquire' : location.pathname;
   let landing = page;
   try {
     const referrer = document.referrer && new URL(document.referrer);
@@ -19,15 +20,19 @@
   } catch {
     // Storage can be disabled.
   }
-  document.addEventListener('click', event => {
-    const link = event.target.closest('a[href^="tel:"], a[href^="sms:"]');
-    if (!link || link.hasAttribute('data-owner') || !event.isTrusted) return;
-    const method = link.protocol === 'tel:' ? 'call' : 'text';
-    const data = { method, source, landing, page };
-    (window.dataLayer ||= []).push({ event: 'contact_tap', ...data });
+  function record(method) {
+    const viewport = matchMedia('(max-width: 767px)').matches ? 'mobile' : 'wide';
+    const data = { method, source, landing, page, viewport };
+    (window.dataLayer ||= []).push({ event: method === 'lead' ? 'generate_lead' : 'contact_tap', ...data });
     fetch('/contact-event', {
       method: 'POST', body: new URLSearchParams(data), keepalive: true,
       referrerPolicy: 'no-referrer', credentials: 'omit'
     }).catch(() => {});
+  }
+  if (document.querySelector('[data-lead-saved]')) record('lead');
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="tel:"], a[href^="sms:"], a[href^="/inquire"]');
+    if (!link || link.hasAttribute('data-owner') || !event.isTrusted) return;
+    record(link.protocol === 'tel:' ? 'call' : link.protocol === 'sms:' ? 'text' : 'inquiry_open');
   });
 })();

@@ -23,6 +23,13 @@ if ($path !== '/inquire') {
         exit('Rental unavailable.');
     }
 }
+$prefill = '';
+if ($path === '/inquire' && isset($_GET['community'])) {
+    require_once __DIR__ . '/includes/communities.php';
+    if (in_array($_GET['community'], array_column($doralCommunities, 'name'), true)) {
+        $prefill = 'Please check availability at ' . $_GET['community'] . '. My budget and move date are ';
+    }
+}
 $title = $report ? 'Report this rental' : ($listing ? 'Request a tour' : 'Request a rental shortlist');
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -41,13 +48,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,follow"><title><?= $title ?> | Doral Rents</title><link rel="stylesheet" href="/styles.css"></head>
+<meta name="robots" content="noindex,follow"><title><?= $title ?> | Doral Rents</title><link rel="stylesheet" href="/styles.css"><?php if (!$report): ?><script src="/assets/contact.js?v=3" defer></script><?php endif; ?></head>
 <body><main class="owner-form">
 <a href="/"><img class="brand-logo" src="/assets/images/doralrents-logo.png" alt="Doral Rents"></a>
 <h1><?= $title ?></h1>
 <?php if ($listing): ?><a class="text-link" href="<?= h(listing_url($listing)) ?>"><?= h($listing['address']) ?></a><?php endif; ?>
 <?php if (($_SESSION['sent'] ?? '') === $path): unset($_SESSION['sent']); ?>
-<p role="status"><?= $report ? 'Thank you. Our team received the report.' : 'Your request is in our inbox. A Doral Rents agent will follow up.' ?></p>
+<p role="status" <?= !$report ? 'data-lead-saved' : '' ?>><?= $report ? 'Thank you. Our team received the report.' : 'Your request is in our inbox. A Doral Rents agent will follow up.' ?></p>
 <?php else: ?>
 <?php if ($error): ?><p class="alert"><?= h($error) ?></p><?php endif; ?>
 <form class="search-panel" method="post">
@@ -61,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 <?php endif; ?>
 <label><?= $report ? 'What should we investigate?' : ($listing ? 'Preferred tour times and questions' : 'Budget, bedrooms and move-in date') ?>
-<textarea rows="5" maxlength="2000" name="message" <?= $report ? 'required' : '' ?>><?= h($_POST['message'] ?? '') ?></textarea></label>
+<textarea rows="5" maxlength="2000" name="message" <?= $report ? 'required' : '' ?>><?= h($_POST['message'] ?? $prefill) ?></textarea></label>
 <button><?= $report ? 'Send report' : 'Send request' ?></button>
 </form>
 <?php endif; ?>

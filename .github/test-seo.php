@@ -81,3 +81,14 @@ $areas = area_samples($landingPages, $landingPages[$comparisonSlug]['areas'], fn
 ], 48);
 check(array_column($areas['Downtown Doral'], 'id') === ['a'] && array_column($areas['Midtown Doral'], 'id') === ['b'], 'Neighborhood separation');
 echo "Rental guide and comparison checks passed.\n";
+
+$reached = [''=>true];
+for ($depth=0; $depth<2; $depth++) {
+    foreach (array_keys($reached) as $key) {
+        foreach ($landingPages[$key]['related_links'] ?? [] as $link) {
+            $reached[ltrim($link['path'], '/')] = true;
+        }
+        if ($key === 'doral-rental-communities') $reached += $communityLandingPages;
+    }
+}
+check(!array_diff_key($landingPages, $reached), 'Every landing page must be within two clicks of home');

@@ -11,13 +11,15 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_ORIGIN'] ?? '') !==
 $paths = array_column($landingPages, 'path');
 $paths[] = '/listing.php';
 $paths[] = '/rentals';
+$paths[] = '/inquire';
 $event = ['date' => gmdate('Y-m-d')];
-foreach (['method' => ['call', 'text'], 'source' => ['google_referral', 'other'], 'landing' => $paths, 'page' => $paths] as $key => $allowed) {
+foreach (['method' => ['call', 'text', 'inquiry_open', 'lead'], 'source' => ['google_referral', 'other'], 'landing' => $paths, 'page' => $paths] as $key => $allowed) {
     if (!in_array($_POST[$key] ?? null, $allowed, true)) {
         http_response_code(400);
         exit;
     }
     $event[$key] = $_POST[$key];
 }
+$event['viewport'] = in_array($_POST['viewport'] ?? '', ['mobile','wide'], true) ? $_POST['viewport'] : 'unknown';
 error_log('doral_contact_tap ' . json_encode($event, JSON_UNESCAPED_SLASHES));
 http_response_code(204);

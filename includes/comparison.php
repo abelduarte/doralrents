@@ -30,5 +30,8 @@ ksort($groups, SORT_NATURAL | SORT_FLAG_CASE);
   </table>
   <p><?= $ownerOnly ? 'This sample covers owner listings.' : 'This sample includes matching owner listings and up to ' . $sampleLimit . ' rentals from Duarte Realty Group.' ?> Ranges use advertised monthly rent before fees and concessions. They do not represent signed leases or a citywide average.</p>
   <?php if (empty($pageData['report'])): ?><a class="text-link" href="/doral-rent-report">Compare Doral rents by property type</a><?php endif; ?>
+  <?php if (!empty($pageData['report'])): ?>
+    <p>Cite <a class="text-link" href="<?= h($canonicalUrl) ?>">Doral Rents, Doral Rent Report</a>, accessed <?= $checked->format('F j, Y') ?>. Include the sample size (<?= count($listings) ?> listings) and date because availability changes.</p>
+  <?php endif; ?>
 </details>
 <?php endif; ?>

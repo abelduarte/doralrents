@@ -13,6 +13,8 @@ function inbox(): PDO
     CREATE TABLE IF NOT EXISTS reports (
         id INTEGER PRIMARY KEY, created INTEGER, origin TEXT, rental TEXT, message TEXT
     )");
+    $db->exec('CREATE TRIGGER IF NOT EXISTS revoke_reported_review AFTER INSERT ON reports
+        BEGIN DELETE FROM search_reviews WHERE rental=NEW.rental; END');
     lead_notifications($db);
     return $db;
 }
@@ -61,7 +63,14 @@ function staff_action(string $action): string
         $db->prepare('UPDATE leads SET stage=?, notes=? WHERE id=?')->execute([$stage, field('notes', 4000), $id]);
         return 'Lead updated.';
     }
+    if ($action === 'allow_search' && !owner_search_ready(owner_rows($id)[0] ?? [])) {
+        throw new InvalidArgumentException('Check publication, photos and description.');
+    }
     $actions = [
+        'allow_search'=>'INSERT OR IGNORE INTO search_reviews (rental) SELECT id FROM rentals
+            WHERE id=? AND published IS NOT NULL AND expires > unixepoch()
+            AND NOT EXISTS (SELECT 1 FROM reports WHERE rental=rentals.id)',
+        'block_search'=>'DELETE FROM search_reviews WHERE rental=?',
         'erase'=>'DELETE FROM leads WHERE id=?',
         'hide'=>'UPDATE rentals SET published=NULL WHERE id=? AND expires > unixepoch()',
         'restore'=>'UPDATE rentals SET published=created WHERE id=? AND expires > unixepoch()',
@@ -72,6 +81,6 @@ function staff_action(string $action): string
     $stmt = $db->prepare($actions[$action]);
     $stmt->execute([$id]);
     if (!$stmt->rowCount()) throw new InvalidArgumentException('No changes made. Refresh the page.');
-    return ['erase'=>'Lead deleted.', 'hide'=>'Listing hidden.', 'restore'=>'Listing restored.',
+    return ['allow_search'=>'Indexing allowed.', 'block_search'=>'Indexing disabled.', 'erase'=>'Lead deleted.', 'hide'=>'Listing hidden.', 'restore'=>'Listing restored.',
         'delete'=>'Listing removed.', 'resolve'=>'Reports cleared.'][$action];
 }

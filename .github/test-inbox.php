@@ -27,11 +27,24 @@ verify(listing_url($mls) === '/rentals/111-nw-st-3/mls-A1234');
 verify(rental_route(listing_url($mls)) === $mls['query']);
 $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 $_POST = ['id'=>$id, 'message'=>'Check this rental'];
+verify(!$home['reviewed'] && !owner_search_ready($home));
+try { staff_action('allow_search'); verify(false); } catch (InvalidArgumentException $expected) {}
+$db->prepare('UPDATE rentals SET payload=?')->execute([json_encode(['photoCount'=>2, 'remarks'=>str_repeat('word ', 25)] + $home)]);
+staff_action('allow_search');
+verify(owner_rows()[0]['reviewed']);
+staff_action('block_search');
+verify(!owner_rows()[0]['reviewed']);
+staff_action('allow_search');
 save_inquiry($home, true);
+verify(!owner_rows()[0]['reviewed']);
+try { staff_action('allow_search'); verify(false); } catch (InvalidArgumentException $expected) {}
 verify($db->query('SELECT count(*) FROM reports')->fetchColumn() === 1);
+staff_action('resolve');
+staff_action('allow_search');
 staff_action('hide');
 verify(!owner_rows() && count(owner_rows(null,true)) === 1);
 staff_action('restore');
+verify(!owner_rows()[0]['reviewed']);
 verify(owner_rows()[0]['expires'] === $now + OWNER_LIFETIME);
 $db->exec('UPDATE rentals SET expires = unixepoch()');
 verify(!owner_rows() && !owner_rows($id,true));

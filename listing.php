@@ -30,7 +30,14 @@ if ($owner && $listing) {
 }
 $address = $listing ? ($listing['address'] ?? 'Doral rental') : 'Doral rental';
 $photo = $listing ? listing_photo($listing, $bridge_browser_token) : null;
-$title = $address . ' | Doral Rental';
+$indexable = $owner && !empty($listing['reviewed']) && owner_search_ready($listing);
+$title = $address . ($indexable ? ' | For Rent by Owner' : ' | Doral Rental');
+$description = 'See this Doral rental and call for help scheduling a tour.';
+if ($indexable) {
+    $url = 'https://' . $site_domain . listing_url($listing);
+    $description = sprintf('%s at %s for %s per month. %d beds, %s baths. See photos and contact the owner directly.',
+        $listing['propertySubType'], $address, money($listing['price']), $listing['bedrooms'], $listing['bathrooms']);
+}
 ?>
 <!doctype html>
 <html lang="en">
@@ -38,8 +45,18 @@ $title = $address . ' | Doral Rental';
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?php echo h($title); ?></title>
-  <meta name="description" content="See this Doral rental and call for help scheduling a tour.">
+  <meta name="description" content="<?= h($description) ?>">
+  <?php if ($indexable): ?>
+  <link rel="canonical" href="<?= h($url) ?>">
+  <script type="application/ld+json"><?= json_encode([
+      '@context'=>'https://schema.org', '@type'=>'RealEstateListing', 'url'=>$url,
+      'name'=>$title, 'description'=>$description, 'image'=>'https://' . $site_domain . $photo,
+      'offers'=>['@type'=>'Offer', 'price'=>$listing['price'], 'priceCurrency'=>'USD',
+          'validThrough'=>gmdate('c', $listing['expires']), 'businessFunction'=>'http://purl.org/goodrelations/v1#LeaseOut'],
+  ], JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>
+  <?php else: ?>
   <meta name="robots" content="noindex,follow">
+  <?php endif; ?>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/assets/gallery.css">
   <script src="/assets/gallery.js" defer></script>
@@ -47,7 +64,7 @@ $title = $address . ' | Doral Rental';
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
-  <?php if (!$owner): ?><script src="/assets/contact.js?v=2" defer></script><?php endif; ?>
+  <?php if (!$owner): ?><script src="/assets/contact.js?v=3" defer></script><?php endif; ?>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" class="icon-defs">

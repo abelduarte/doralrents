@@ -42,7 +42,19 @@ foreach ($comparisons as $key => $slugs) {
 }
 
 // Keep an alternative available even when a community has no active cards.
+$tips = [
+    'beacon-at-doral' => 'If you commute at peak hours, compare the drive from Beacon, Doral Court and Palm Gardens at your actual departure time.',
+    'costa-dorada' => 'Costa Dorada, Costa Linda and Costa del Sol are separate searches. Confirm the street address and which association handles the application.',
+    'doral-cove' => 'If you need two parking spaces at Doral Cove, ask whether both vehicles can stay overnight and compare the same requirement at Doral Cay.',
+    'doral-sands' => 'For a move to Doral Sands on a fixed date, ask when applications are reviewed and leave time for approval before your current lease ends.',
+    'ibis-villas-at-doral' => 'If you need a ground-floor bedroom at Ibis Villas, ask for the floor plan. Compare layouts at Landmark and Contempo before booking tours.',
+    'veranda-at-doral' => 'For Veranda, Adagio and Apex, ask which recreation facilities the lease includes and whether access cards cost extra.',
+    'valencia-at-doral' => 'Comparing Valencia with other condos? Request an itemized move-in quote that separates owner deposits, association deposits and application charges.',
+    'windsor-at-doral' => 'If you are bringing a pet to Windsor, check both the owner’s terms and the association’s size limits before paying an application fee.',
+];
+foreach ($tips as $slug => $tip) $landingPages['condos-for-rent/' . $slug]['search_tip'] = $tip;
 $alternatives = [
+    'valencia-at-doral' => ['costa-linda', 'the-greens-at-doral'],
     'beacon-at-doral' => ['doral-court', 'palm-gardens-at-doral'],
     'costa-dorada' => ['costa-linda', 'costa-del-sol'],
     'doral-cove' => ['doral-chase', 'doral-cay'],

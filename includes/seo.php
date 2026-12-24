@@ -192,7 +192,7 @@ $landingPages = [
         'path' => '/3-bedroom-townhomes-doral',
         'title' => '3 Bedroom Townhomes for Rent in Doral, FL | Doral Rents',
         'h1' => '3 bedroom townhomes for rent in Doral',
-        'description' => 'Search 3 bedroom townhomes for rent in Doral and compare layouts, parking, association timing, and move-in costs.',
+        'description' => 'Compare three-bedroom Doral townhouses by rent and full bathrooms. Check parking for a second car and estimate your first month’s costs.',
         'query' => ['q' => 'doral', 'kind' => 'townhome', 'beds' => 3],
         'intro' => 'Focus on Doral townhomes with three or more bedrooms when you need room for family, guests, storage, or a dedicated office.',
         'content_blocks' => [
@@ -225,9 +225,9 @@ $landingPages = [
     ],
     '4-bedroom-townhomes-doral' => [
         'path' => '/4-bedroom-townhomes-doral',
-        'title' => '4 Bedroom Townhomes for Rent in Doral | Larger Rentals',
+        'title' => '4 Bedroom Townhomes for Rent in Doral | Prices & Layouts',
         'h1' => '4 bedroom townhomes for rent in Doral',
-        'description' => 'Find 4 bedroom townhomes for rent in Doral with help comparing space, parking, association rules, and move-in timing.',
+        'description' => 'Compare four-bedroom Doral townhouses by rent, full bathrooms and garage space. Check which floor the fourth bedroom is on before touring.',
         'query' => ['q' => 'doral', 'kind' => 'townhome', 'beds' => 4],
         'intro' => 'Compare larger Doral townhomes when you need extra bedrooms, better storage, guest space, or a more flexible family layout.',
         'content_blocks' => [
@@ -282,7 +282,7 @@ $landingPages = [
         'path' => '/doral-townhomes-under-3500',
         'title' => 'Doral Townhomes Under $3,500 | Townhouse Rentals',
         'h1' => 'Doral townhomes under $3,500',
-        'description' => 'Find Doral townhomes under $3,500 and get help comparing the best available options.',
+        'description' => 'Browse Doral townhomes asking less than $3,500 a month. Filter by bedrooms and compare move-in costs with rentals under $4,000.',
         'query' => ['q' => 'doral', 'kind' => 'townhome', 'max_price' => 3500],
         'intro' => 'Look for Doral townhomes under $3,500 when you want more space without overspending.',
         'content_blocks' => [
@@ -327,7 +327,7 @@ $landingPages = [
     ],
     'doral-townhomes-with-garage' => [
         'path' => '/doral-townhomes-with-garage',
-        'title' => 'Doral Townhomes with Garage | Rental Search Help',
+        'title' => 'Doral Townhomes for Rent With a Garage',
         'h1' => 'Doral townhomes with garage',
         'description' => 'Search Doral townhomes with garage parking and get help confirming parking, HOA rules, and availability.',
         'query' => ['feature' => 'garage', 'q' => 'doral', 'kind' => 'townhome'],
@@ -350,7 +350,7 @@ $landingPages = [
     ],
     'townhomes-for-rent-in-downtown-doral' => [
         'path' => '/townhomes-for-rent-in-downtown-doral',
-        'title' => 'Townhomes for Rent in Downtown Doral | Local Search',
+        'title' => 'Downtown Doral Townhomes for Rent | Parking & Walkability',
         'h1' => 'Townhomes for rent in Downtown Doral',
         'description' => 'Search townhomes for rent in Downtown Doral and compare walkability, parking, newer construction, and approval timelines.',
         'query' => ['q' => 'doral', 'kind' => 'townhome', 'community' => 'DOWNTOWN DORAL|URBANA|CANARIAS'],
@@ -373,7 +373,7 @@ $landingPages = [
     ],
     'townhomes-for-rent-in-islands-at-doral' => [
         'path' => '/townhomes-for-rent-in-islands-at-doral',
-        'title' => 'Townhomes for Rent in Islands at Doral | Rental Search',
+        'title' => 'Islands at Doral Townhomes for Rent | Layouts & Prices',
         'h1' => 'Townhomes for rent in Islands at Doral',
         'description' => 'Find townhomes for rent in Islands at Doral and compare layouts, parking, community rules, and nearby alternatives.',
         'query' => ['q' => 'doral', 'kind' => 'townhome', 'community' => 'ISLANDS AT DORAL|ISLAND AT DORAL'],
@@ -396,7 +396,7 @@ $landingPages = [
     ],
     'townhomes-for-rent-in-landmark-doral' => [
         'path' => '/townhomes-for-rent-in-landmark-doral',
-        'title' => 'Townhomes for Rent in Landmark at Doral | Rental Search',
+        'title' => 'Landmark at Doral Townhomes for Rent | Garages & Layouts',
         'h1' => 'Townhomes for rent in Landmark at Doral',
         'description' => 'Search Landmark at Doral townhomes for rent and compare pricing, layout, garage parking, and move-in timing.',
         'query' => ['q' => 'doral', 'kind' => 'townhome', 'community' => 'LANDMARK AT DORAL'],
@@ -456,6 +456,7 @@ $landingPages['doral-rent-report'] = [
 $landingPages = array_merge($landingPages, $communityLandingPages);
 require __DIR__ . '/guides.php';
 require __DIR__ . '/rental-searches.php';
+require __DIR__ . '/search-guides.php';
 
 function landing_request_path(): string
 {

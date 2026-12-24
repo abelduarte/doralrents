@@ -112,6 +112,14 @@ if ($staff) {
 <form method="post"><?php csrf(); ?><input type="hidden" name="id" value="<?= $id ?>">
 <?php foreach ($reports[$id] ?? [] as $report): ?><p class="flag">Reported <?= stamp($report['created']) ?> · <?= h($report['message']) ?></p><?php endforeach; ?>
 <div class="actions">
+<?php if ($row['reviewed']): ?>
+<button name="action" value="block_search">Disable search indexing</button>
+<?php elseif (owner_search_ready($row) && !isset($reports[$id])): ?>
+<p>Confirm permission to publish, original photos, accurate details and a unique description before allowing indexing.</p>
+<button name="action" value="allow_search">Allow search indexing</button>
+<?php else: ?>
+<p>Indexing off. Review requires an active listing, no open reports, two photos and a description of at least 25 words.</p>
+<?php endif; ?>
 <button name="action" value="<?= $row['published'] ? 'hide' : 'restore' ?>"><?= $row['published'] ? 'Hide listing' : 'Restore listing' ?></button>
 <?php if (isset($reports[$id])): ?><button class="plain" name="action" value="resolve">Clear reports</button><?php endif; ?>
 <details><summary>Remove</summary><button class="danger" name="action" value="delete">Permanently delete listing</button></details>

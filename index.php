@@ -130,7 +130,7 @@ $searchSnapshot = listing_search_snapshot($listings);
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
   <link rel="stylesheet" href="/styles.css">
-  <script src="/assets/contact.js?v=2" defer></script>
+  <script src="/assets/contact.js?v=3" defer></script>
   <?php if ($toolsEnabled): ?><script src="/assets/rental-tools.js" defer></script><?php endif; ?>
 </head>
 <body>
@@ -247,12 +247,18 @@ $searchSnapshot = listing_search_snapshot($listings);
       <?php if ($idxError): ?>
         <div class="alert">Broker listings are temporarily unavailable.</div>
       <?php elseif (!$listings && $ownerOnly && !$ownerError): ?>
-        <div class="rent-table"><h3>No matching owner rentals right now</h3><a class="text-link" href="/">Browse all Doral rentals</a></div>
+        <div class="rent-table"><h3>No matching owner rentals right now</h3>
+          <p>Check the owner’s authority to lease before paying a deposit. Compare the asking price with <a class="text-link" href="/doral-rent-report">current Doral rents</a> and ask for a written list of fees.</p>
+          <p>Have a home available? <a class="text-link" href="/list-your-rental">List it free for 30 days</a> and receive calls directly.</p><a class="text-link" href="/">Browse all Doral rentals</a></div>
       <?php elseif (!$listings && !$ownerOnly): ?>
         <div class="rent-table">
           <h3><?= !empty($filters['feature']) ? 'No verified matches in the latest listings' : 'No matching homes in the latest listings' ?></h3>
           <?php if (!empty($filters['feature'])): ?>
             <p>We only show homes here when the listing confirms the requested feature. Ask the agent to check other units.</p>
+          <?php endif; ?>
+          <?php if (!empty($pageData['community'])): ?>
+            <p><?= h($pageData['search_tip'] ?? 'Share your target rent and move date so an agent can check availability and association approval timing.') ?></p>
+            <a class="text-link" href="/inquire?community=<?= rawurlencode($pageData['community']['name']) ?>">Ask about <?= h($pageData['community']['name']) ?> availability</a>
           <?php endif; ?>
           <p>Explore other Doral rentals</p>
           <div class="related-links">
@@ -295,6 +301,7 @@ $searchSnapshot = listing_search_snapshot($listings);
           <?php endif; ?>
         </div>
         <?php endif; ?>
+        <?php if (!empty($pageData['compare_beds'])) require __DIR__ . '/includes/bed-summary.php'; ?>
         <?php if ($samples): ?>
           <?php require __DIR__ . '/includes/area-table.php'; ?>
         <?php else: ?>
@@ -415,6 +422,7 @@ $searchSnapshot = listing_search_snapshot($listings);
       </section>
     <?php endif; ?>
 
+    <?php if ($pageData['path'] === '/doral-rental-communities'): ?>
     <section class="community-section">
       <div class="section-heading">
         <div>
@@ -430,17 +438,7 @@ $searchSnapshot = listing_search_snapshot($listings);
       </div>
     </section>
 
-    <section class="seo-section">
-      <div>
-        <h2>Doral rental searches</h2>
-        <p>Choose the search that fits your move, then call or text for a focused list of places to see first.</p>
-      </div>
-      <div class="seo-links">
-        <?php foreach (landing_page_links($landingPages) as $landing): ?>
-          <a href="<?php echo h($landing['path']); ?>"><?php echo h($landing['h1']); ?></a>
-        <?php endforeach; ?>
-      </div>
-    </section>
+    <?php endif; ?>
 
     <?php if (!$ownerOnly): ?>
     <section class="agent-section">
