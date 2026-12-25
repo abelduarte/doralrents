@@ -57,7 +57,7 @@ if ($indexable) {
   <?php else: ?>
   <meta name="robots" content="noindex,follow">
   <?php endif; ?>
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="<?= h(stylesheet_url()) ?>">
   <link rel="stylesheet" href="/assets/gallery.css">
   <script src="/assets/gallery.js" defer></script>
   <link rel="icon" href="/favicon.ico?v=2" sizes="any">

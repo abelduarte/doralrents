@@ -15,6 +15,7 @@ if ($redirectPath !== null) {
     exit;
 }
 
+header('Cache-Control: no-cache');
 $pageData = current_landing_page($landingPages);
 $canonicalUrl = canonical_url($pageData['path']);
 require_once __DIR__ . '/includes/inventory.php';
@@ -130,7 +131,7 @@ $searchSnapshot = listing_search_snapshot($listings);
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="<?= h(stylesheet_url()) ?>">
   <script src="/assets/contact.js?v=3" defer></script>
   <?php if ($toolsEnabled): ?><script src="/assets/rental-tools.js" defer></script><?php endif; ?>
 </head>
@@ -202,7 +203,7 @@ $searchSnapshot = listing_search_snapshot($listings);
         <input type="hidden" name="q" value="doral">
         <label class="rental-choice">
           <span>Community</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
           <select name="community">
             <option value="">All Doral communities</option>
             <?php foreach ($doralCommunities as $community): ?>
@@ -214,7 +215,7 @@ $searchSnapshot = listing_search_snapshot($listings);
         </label>
         <label class="rental-choice">
           <span>Rental type</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/></svg>
+          <svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/></svg>
           <select name="kind">
             <option value="">Any rental</option>
             <option value="apartment" <?php echo in_array($filters['kind'], ['apartment', 'condo'], true) ? 'selected' : ''; ?>>Apartment / condo</option>
@@ -248,7 +249,7 @@ $searchSnapshot = listing_search_snapshot($listings);
           <input type="checkbox" role="switch" name="source" value="owner" <?= $ownerOnly ? 'checked' : '' ?>>
         </label>
         <button type="submit">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+          <svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
           Search rentals
         </button>
         <div class="owner-invite">Own a Doral home? <a href="/list-your-rental">List your rental</a></div>

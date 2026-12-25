@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,follow"><title><?= $title ?> | Doral Rents</title><link rel="stylesheet" href="/styles.css"><?php if (!$report): ?><script src="/assets/contact.js?v=3" defer></script><?php endif; ?></head>
+<meta name="robots" content="noindex,follow"><title><?= $title ?> | Doral Rents</title><link rel="stylesheet" href="<?= h(stylesheet_url()) ?>"><?php if (!$report): ?><script src="/assets/contact.js?v=3" defer></script><?php endif; ?></head>
 <body><main class="owner-form">
 <a href="/"><img class="brand-logo" src="/assets/images/doralrents-logo.png" alt="Doral Rents"></a>
 <h1><?= $title ?></h1>
