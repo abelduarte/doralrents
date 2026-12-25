@@ -319,6 +319,11 @@ footer {
 .detail-summary p { color: var(--muted); line-height: 1.65; }
 .wide { width: 100%; margin-top: 10px; }
 
+@media (min-width: 941px) and (max-width: 1120px) {
+  .site-header { gap: 14px; padding-inline: 2vw; }
+  .nav-links { gap: 12px; }
+}
+
 @media (max-width: 940px) {
   .hero, .seo-section, .agent-section, .detail-hero, .related-guide { grid-template-columns: 1fr; }
   .listing-grid, .guide-grid, .community-links, .market-snapshot { grid-template-columns: repeat(2, minmax(0, 1fr)); }

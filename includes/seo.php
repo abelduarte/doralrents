@@ -26,6 +26,15 @@ $landingPages = [
         'query' => ['q' => 'doral', 'kind' => 'apartment'],
         'intro' => 'Compare apartment-style rentals in Doral with help narrowing the best options for your move.',
     ],
+    'efficiencies-in-doral' => [
+        'path' => '/efficiencies-in-doral',
+        'title' => 'Efficiencies for Rent in Doral, FL | Doral Rents',
+        'h1' => 'Efficiencies for rent in Doral',
+        'description' => 'Browse Doral efficiencies on Efficiency Miami and compare private entrances, kitchen access, parking and utilities before you tour.',
+        'intro' => 'See photos and monthly rents on Efficiency Miami with Doral already selected.',
+        'query' => [],
+        'efficiency_url' => 'https://efficiency-miami.com/efficiency-for-rent-doral',
+    ],
     'doral-condos-for-rent' => [
         'path' => '/doral-condos-for-rent',
         'title' => 'Doral Condos for Rent | Condo Rentals in Doral',

@@ -32,7 +32,7 @@ $hubs = [
     'apartment'=>'doral-apartments-for-rent', 'condo'=>'doral-condos-for-rent',
     'townhome'=>'doral-townhomes-for-rent', 'home'=>'doral-houses-for-rent',
 ];
-$primary = [...array_values($hubs), 'doral-rental-communities', 'for-rent-by-owner-doral',
+$primary = [...array_values($hubs), 'efficiencies-in-doral', 'doral-rental-communities', 'for-rent-by-owner-doral',
     'doral-rent-report', 'doral-rentals-under-2500', 'doral-rentals-under-3000',
     'downtown-doral-vs-midtown-doral-rentals'];
 foreach ($landingPages as $slug => $page) {

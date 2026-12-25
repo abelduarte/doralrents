@@ -19,6 +19,7 @@ $pageData = current_landing_page($landingPages);
 $canonicalUrl = canonical_url($pageData['path']);
 require_once __DIR__ . '/includes/inventory.php';
 require_once __DIR__ . '/includes/owners.php';
+$efficiencyUrl = $pageData['efficiency_url'] ?? null;
 $filters = rental_filters($pageData, $_GET);
 $focused = !empty($pageData['focused']);
 $ownerGuide = !empty($pageData['owner_guide']);
@@ -31,7 +32,7 @@ $samples = [];
 $fetch = fn ($criteria, $size, $offset) => fetch_bridge_listings($bridge_dataset, $bridge_server_token, $criteria, $size, $offset);
 $ownerError = false;
 try {
-    $owners = owner_rows();
+    $owners = $efficiencyUrl ? [] : owner_rows();
 } catch (Throwable $e) {
     $owners = [];
     $ownerError = true;
@@ -48,7 +49,7 @@ try {
                 $listings[] = ['areaLabel' => $area] + $row;
             }
         }
-    } else {
+    } elseif (!$efficiencyUrl) {
         $listings = $sample($filters);
     }
     $checked = new DateTimeImmutable('now', new DateTimeZone('America/New_York'));
@@ -140,6 +141,7 @@ $searchSnapshot = listing_search_snapshot($listings);
     </a>
     <nav class="nav-links" aria-label="Main navigation">
       <a href="/doral-apartments-for-rent">Apartments</a>
+      <a href="/efficiencies-in-doral">Efficiencies</a>
       <a href="/doral-condos-for-rent">Condos</a>
       <a href="/doral-townhomes-for-rent">Townhomes</a>
       <a href="/doral-rental-communities">Communities</a>
@@ -154,7 +156,9 @@ $searchSnapshot = listing_search_snapshot($listings);
         <h1><?php echo h($pageData['h1']); ?></h1>
         <p><?php echo h($pageData['intro']); ?></p>
         <div class="hero-actions">
-          <?php if ($ownerGuide): ?>
+          <?php if ($efficiencyUrl): ?>
+            <a class="button primary" href="<?= h($efficiencyUrl) ?>">Browse Doral efficiencies ↗</a>
+          <?php elseif ($ownerGuide): ?>
             <a class="button primary" href="#listings">Browse owner listings</a>
             <a class="button secondary" href="/list-your-rental">List your rental</a>
           <?php elseif ($toolsEnabled): ?>
@@ -166,7 +170,14 @@ $searchSnapshot = listing_search_snapshot($listings);
           <?php endif; ?>
         </div>
       </div>
-      <?php if ($toolsEnabled): ?>
+      <?php if ($efficiencyUrl): ?>
+        <aside class="search-panel overview">
+          <h2>Before you tour</h2>
+          <p>Ask which spaces are private. Does the unit have its own entrance, bathroom and kitchenette? Can you cook there?</p>
+          <p>Check whether rent covers electricity, water, internet and a parking space. Ask about any monthly utility caps.</p>
+          <a class="text-link" href="/1-bedroom-apartments-doral">Compare one-bedroom apartments in Doral</a>
+        </aside>
+      <?php elseif ($toolsEnabled): ?>
         <aside class="search-panel overview">
           <?php if ($ownerGuide): ?>
             <strong>Renting directly?</strong>
@@ -233,6 +244,7 @@ $searchSnapshot = listing_search_snapshot($listings);
       <?php endif; ?>
     </section>
 
+    <?php if (!$efficiencyUrl): ?>
     <section class="results-section" id="listings">
       <div class="section-heading">
         <div>
@@ -376,6 +388,8 @@ $searchSnapshot = listing_search_snapshot($listings);
         </div>
       <?php endif; ?>
     </section>
+
+    <?php endif; ?>
 
     <?php if ($ownerGuide): ?>
       <?php require __DIR__ . '/includes/owner-guide.php'; ?>
