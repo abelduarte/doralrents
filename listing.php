@@ -6,7 +6,7 @@ require_once __DIR__ . '/includes/view.php';
 
 require_once __DIR__ . '/includes/owners.php';
 $owner = array_key_exists('owner', $_GET);
-if ($owner) header('Cache-Control: private, no-store');
+header($owner ? 'Cache-Control: private, no-store' : 'Cache-Control: no-cache');
 $error = null;
 $listing = null;
 try {
@@ -57,14 +57,14 @@ if ($indexable) {
   <?php else: ?>
   <meta name="robots" content="noindex,follow">
   <?php endif; ?>
-  <link rel="stylesheet" href="<?= h(stylesheet_url()) ?>">
-  <link rel="stylesheet" href="/assets/gallery.css">
-  <script src="/assets/gallery.js" defer></script>
+  <link rel="stylesheet" href="<?= h(asset_url('/styles.css')) ?>">
+  <link rel="stylesheet" href="<?= h(asset_url('/assets/gallery.css')) ?>">
+  <script src="<?= h(asset_url('/assets/gallery.js')) ?>" defer></script>
   <link rel="icon" href="/favicon.ico?v=2" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
-  <?php if (!$owner): ?><script src="/assets/contact.js?v=3" defer></script><?php endif; ?>
+  <?php if (!$owner): ?><script src="<?= h(asset_url('/assets/contact.js')) ?>" defer></script><?php endif; ?>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" class="icon-defs">

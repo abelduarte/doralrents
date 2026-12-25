@@ -53,8 +53,8 @@ $previous = fn($key,$default='') => h(is_string($_POST[$key] ?? null) ? $_POST[$
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,follow">
 <title><?= $title ?> | Doral Rents</title>
-<link rel="stylesheet" href="/assets/owner-form.css?v=2">
-<script src="/assets/owner-form.js?v=2" defer></script>
+<link rel="stylesheet" href="<?= h(asset_url('/assets/owner-form.css')) ?>">
+<script src="<?= h(asset_url('/assets/owner-form.js')) ?>" defer></script>
 </head>
 <body>
 <header>

@@ -131,9 +131,9 @@ $searchSnapshot = listing_search_snapshot($listings);
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
-  <link rel="stylesheet" href="<?= h(stylesheet_url()) ?>">
-  <script src="/assets/contact.js?v=3" defer></script>
-  <?php if ($toolsEnabled): ?><script src="/assets/rental-tools.js" defer></script><?php endif; ?>
+  <link rel="stylesheet" href="<?= h(asset_url('/styles.css')) ?>">
+  <script src="<?= h(asset_url('/assets/contact.js')) ?>" defer></script>
+  <?php if ($toolsEnabled): ?><script src="<?= h(asset_url('/assets/rental-tools.js')) ?>" defer></script><?php endif; ?>
 </head>
 <body>
   <header class="site-header">

@@ -44,6 +44,7 @@ jobs:
           PY
           chmod 644 config.local.php
           php scripts/build-sitemap.php
+          php .github/test-assets.php
           php .github/test-seo.php
           php .github/test-owners.php
           for file in *.php includes/*.php; do php -l "$file"; done
