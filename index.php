@@ -198,10 +198,11 @@ $searchSnapshot = listing_search_snapshot($listings);
           <?php if (!$ownerGuide): ?><a class="text-link" href="<?= h($sms_href) ?>">Text us for new matches</a><?php endif; ?>
         </aside>
       <?php else: ?>
-      <form class="search-panel" method="get" action="/">
+      <form class="search-panel rental-search" aria-label="Search Doral rentals" method="get" action="/">
         <input type="hidden" name="q" value="doral">
-        <label>
+        <label class="rental-choice">
           <span>Community</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
           <select name="community">
             <option value="">All Doral communities</option>
             <?php foreach ($doralCommunities as $community): ?>
@@ -211,8 +212,9 @@ $searchSnapshot = listing_search_snapshot($listings);
             <?php endforeach; ?>
           </select>
         </label>
-        <label>
+        <label class="rental-choice">
           <span>Rental type</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/></svg>
           <select name="kind">
             <option value="">Any rental</option>
             <option value="apartment" <?php echo in_array($filters['kind'], ['apartment', 'condo'], true) ? 'selected' : ''; ?>>Apartment / condo</option>
@@ -220,26 +222,36 @@ $searchSnapshot = listing_search_snapshot($listings);
             <option value="home" <?php echo $filters['kind'] === 'home' ? 'selected' : ''; ?>>House</option>
           </select>
         </label>
-        <label>
-          <span>Min rent</span>
-          <input name="min_price" inputmode="numeric" value="<?php echo h($filters['min_price']); ?>" placeholder="$2,500">
+        <div class="rent-range">
+          <label>
+            <span>Min rent</span>
+            <input name="min_price" inputmode="numeric" value="<?= h($filters['min_price']) ?>" placeholder="No min">
+          </label>
+          <label>
+            <span>Max rent</span>
+            <input name="max_price" inputmode="numeric" value="<?= h($filters['max_price']) ?>" placeholder="No max">
+          </label>
+        </div>
+        <fieldset>
+          <legend>Minimum bedrooms</legend>
+          <div class="bed-options">
+            <?php foreach (['', '1', '2', '3', '4'] as $beds): ?>
+              <label>
+                <input type="radio" name="beds" value="<?= $beds ?>" <?= (string) $filters['beds'] === $beds ? 'checked' : '' ?>>
+                <span><?= $beds === '' ? 'Any' : $beds . '+' ?></span>
+              </label>
+            <?php endforeach; ?>
+          </div>
+        </fieldset>
+        <label class="owner-toggle">
+          For rent by owner only
+          <input type="checkbox" role="switch" name="source" value="owner" <?= $ownerOnly ? 'checked' : '' ?>>
         </label>
-        <label>
-          <span>Max rent</span>
-          <input name="max_price" inputmode="numeric" value="<?php echo h($filters['max_price']); ?>" placeholder="$4,000">
-        </label>
-        <label>
-          <span>Minimum beds</span>
-          <select name="beds">
-            <option value="">Any</option>
-            <?php for ($i = 1; $i <= 4; $i++): ?>
-              <option value="<?php echo $i; ?>" <?php echo (string) $filters['beds'] === (string) $i ? 'selected' : ''; ?>><?php echo $i; ?>+</option>
-            <?php endfor; ?>
-          </select>
-        </label>
-        <label class="tick"><input type="checkbox" name="source" value="owner" <?= $ownerOnly ? 'checked' : '' ?>>For rent by owner only</label>
-        <button type="submit">Show Matching Homes</button>
-        <a class="text-link" href="/list-your-rental">Own a Doral home? List your rental</a>
+        <button type="submit">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+          Search rentals
+        </button>
+        <div class="owner-invite">Own a Doral home? <a href="/list-your-rental">List your rental</a></div>
       </form>
       <?php endif; ?>
     </section>
