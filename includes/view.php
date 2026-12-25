@@ -11,3 +11,19 @@ function asset_url(string $path): string
     }
     return $path . '?v=' . substr($digest, 0, 16);
 }
+
+function rental_community_label(string $raw, array $communities): string
+{
+    $name = trim(explode(',', $raw)[0]);
+    $best = '';
+    $length = 0;
+    foreach ($communities as $community) {
+        foreach (explode('|', $community['terms']) as $term) {
+            if (strlen($term) > $length && stripos($name, $term) === 0) {
+                $best = $community['name'];
+                $length = strlen($term);
+            }
+        }
+    }
+    return $best ?: ucwords(strtolower($name));
+}

@@ -1,0 +1,129 @@
+[hidden] { display:none !important }
+.site-header { padding:12px 5%; gap:16px; background:white }
+.brand-logo { width:clamp(170px,16vw,235px) }
+.nav-links { margin:auto; gap:1.4vw; color:var(--ink) }
+.nav-links a:hover, .finder nav a:hover, #saved a:hover { text-decoration:underline }
+.header-call { background:var(--green); font-size:14px }
+.saved-button, .menu-button, #saved button, .card-media button {
+  border:1px solid var(--line); background:white; color:var(--green); cursor:pointer;
+  font:inherit; font-weight:650; border-radius:8px; min-height:42px;
+}
+.saved-button { display:flex; align-items:center; padding:0 12px; gap:6px; font-size:14px }
+.saved-button span:empty { display:none }
+.saved-button svg, .save svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.9 }
+.menu-button, .menu-owner { display:none }
+#saved { width:min(92%,500px); border:0; border-radius:16px; padding:26px; color:var(--ink) }
+#saved::backdrop { background:#041e19a8 }
+#saved form { float:right }
+#saved ul { padding:0 }
+#saved li { display:flex; align-items:center; gap:12px; justify-content:space-between; border-top:1px solid var(--line); padding:12px 0 }
+#saved button { min-width:42px; font-size:14px }
+#saved form button { font-size:24px }
+.finder {
+  background:linear-gradient(#05221f33,#031c1ca8),var(--city, url(images/downtown-doral.webp)) center 54%/cover;
+  background-color:var(--green); color:white; text-align:center; padding:clamp(52px,5vw,84px) 5% 34px;
+}
+.finder h1 { font-size:clamp(36px,3.9vw,64px); line-height:1.06; letter-spacing:-.035em; margin:0 auto 30px; text-shadow:0 2px 16px #001b17a8; text-wrap:balance }
+.finder form {
+  display:grid; grid-template-columns:1.35fr 1fr 1fr 1fr 1.1fr;
+  max-width:1150px; margin:auto; padding:14px; gap:10px; border-radius:14px;
+  background:white; color:var(--ink); box-shadow:var(--shadow)
+}
+#extra { grid-area:2 / 1 / 3 / -1; display:grid; grid-template-columns:repeat(3,1fr); gap:10px }
+.finder :is(select,input:not([type=checkbox]),button), #sort {
+  width:100%; min-width:0; font:inherit; font-weight:550; color:inherit; background:white;
+  border:1px solid #cedbd6; border-radius:8px; padding:0 12px; height:50px; cursor:pointer
+}
+.finder button { display:flex; justify-content:center; align-items:center; gap:6px }
+.finder input::placeholder { color:var(--ink); opacity:1 }
+.finder label { display:flex; align-items:center; justify-content:center; gap:8px }
+.finder button[aria-expanded=true] { background:var(--soft); border-color:var(--green) }
+.finder input[type=checkbox] { accent-color:var(--green); width:19px; height:19px }
+.finder button[type=submit] { background:#ce432f; color:white; border:0; font-weight:750 }
+.finder button[type=submit]:hover { background:var(--coral-dark) }
+.finder nav { display:flex; justify-content:center; margin-top:24px; font-size:15px; font-weight:650; text-shadow:0 1px 5px black }
+.finder nav a { padding:0 24px }
+.finder nav a + a { border-left:1px solid #ffffffa3 }
+#listings { scroll-margin-top:76px }
+.home #listings { padding:28px 5% 42px; max-width:1700px; margin:auto }
+.home .section-heading { align-items:center; display:flex; gap:8px; margin-bottom:20px }
+.home .section-heading h2 { display:inline; color:#093d30; font-size:clamp(25px,2.4vw,36px); letter-spacing:-.03em }
+.result-count { color:var(--muted); margin-left:8px; font-weight:550 }
+.home .section-heading p { margin:5px 0 0; font-size:13px }
+#sort { width:auto; min-width:100px; height:42px; font-size:15px }
+.listing-card { display:flex; flex-direction:column; border-radius:15px; box-shadow:0 3px 12px #183b3010 }
+.card-media { position:relative; color:var(--green) }
+.card-media .photo-wrap { aspect-ratio:1.82; display:grid; place-items:center; touch-action:pan-y pinch-zoom; border-radius:13px }
+.card-media img { position:absolute; inset:0; border-radius:13px }
+.card-media { overflow:hidden; border-radius:13px }
+.card-media button { display:grid; place-items:center; position:absolute; border:none; border-radius:50%; width:42px; box-shadow:0 1px 8px #0003 }
+.card-media button:hover, .saved-button:hover { background:var(--soft) }
+.save { right:12px; top:12px }
+.save[aria-pressed=true] svg { fill:#d94131; color:#d94131 }
+.card-media [data-direction] { top:50%; transform:translateY(-50%); font:30px/1 Arial; padding:0 0 4px }
+[data-direction="-1"] { left:10px }
+[data-direction="1"] { right:10px }
+.position { position:absolute; bottom:10px; right:12px; background:#071c19ba; border-radius:6px; padding:4px 8px; color:white; font-size:12px; pointer-events:none }
+.listing-body { flex:1; display:flex; flex-wrap:wrap; align-content:flex-start; align-items:start; column-gap:6px; padding:14px 16px 16px }
+.listing-body > :not(.amenity) { width:100% }
+.listing-topline { flex-wrap:wrap }
+.listing-topline strong { white-space:nowrap; font-size:25px; color:var(--green); letter-spacing:-.035em }
+.listing-title { margin-top:6px; min-height:0; font-weight:650 }
+.listing-title:hover { text-decoration:underline }
+.listing-community { margin-top:4px; font-weight:550; color:var(--muted) }
+.listing-meta { font-size:15px; color:var(--ink); font-weight:550; margin:10px 0 3px }
+.amenity { margin-top:7px; background:var(--soft); color:var(--green); padding:5px 8px; border-radius:6px; font-size:13px; font-weight:550 }
+.amenity::before { content:'✓ '; font-weight:bold }
+.listing-card .card-actions { margin:0 16px 15px; grid-template-columns:1fr 1.4fr; font-size:14px }
+.card-actions a { min-height:46px; padding:8px 4px; text-align:center }
+.card-actions a:hover { box-shadow:inset 0 0 0 2px var(--coral) }
+.rental-links { display:flex; justify-content:space-between; padding:28px 0; font-weight:700; color:var(--green); text-decoration:underline }
+.home footer small { display:block; margin-bottom:10px }
+.home footer small a { text-decoration:underline }
+@media(max-width:1100px) {
+  .site-header { gap:10px }
+  .saved-button { margin-left:auto }
+  .menu-button { display:block; font-size:21px; width:42px }
+  .nav-links { display:none }
+  .nav-links.expanded { display:grid; gap:0; position:absolute; top:100%; right:0; width:min(320px,100%); background:white; box-shadow:var(--shadow) }
+  .nav-links a { display:block; padding:15px 24px }
+  .finder form { font-size:15px }
+  .finder :is(select,input:not([type=checkbox]),button) { padding:0 6px }
+}
+@media(max-width:850px) {
+  .finder form { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:560px; font-size:16px }
+  #extra { grid-row:3; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .finder label,.finder button[type=submit] { grid-column:1/-1 }
+  .finder nav a { padding:0 12px }
+}
+@media(max-width:620px) {
+  html { scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom)) }
+  .site-header { padding:9px 4%; gap:6px }
+  .brand-logo { width:min(44vw,175px) }
+  .saved-button { padding:0 6px; gap:3px; border:none }
+  .menu-button { border:none; width:36px }
+  .finder { --city:url(images/downtown-doral-mobile.webp); padding:26px 4% 21px }
+  .finder h1 { font-size:clamp(31px,8.8vw,39px); margin-bottom:19px; max-width:360px }
+  .finder form { padding:10px; gap:8px }
+  .finder :is(select,input:not([type=checkbox]),button) { height:46px }
+  .finder button[type=button] { gap:4px; font-size:15px }
+  .finder nav { margin-top:16px; font-size:clamp(12px,3.45vw,15px); justify-content:space-between }
+  .finder nav a { padding:4px 0 }
+  .finder nav a + a { border:0 }
+  .home #listings { padding:20px 4% }
+  .home .section-heading { display:grid; grid-template-columns:1fr auto; margin-bottom:14px }
+  .home .section-heading > div { display:contents }
+  .home .section-heading p { grid-column:1/-1; font-size:12px; line-height:1.4; margin:0 }
+  .result-count { display:none }
+  #sort { grid-row:1; grid-column:2; min-width:88px; padding:0 6px }
+  .card-media .photo-wrap { aspect-ratio:1.55 }
+  .mobile-cta { padding:9px 4% calc(9px + env(safe-area-inset-bottom)) }
+  .rental-links { font-size:14px }
+}
+@media(max-width:360px) {
+  .finder button[type=button] svg { display:none }
+  #extra { grid-template-columns:1fr }
+  .finder label { min-height:38px }
+  .listing-topline { gap:4px }
+  .listing-topline span { font-size:12px }
+}

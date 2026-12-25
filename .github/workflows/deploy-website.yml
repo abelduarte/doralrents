@@ -54,6 +54,7 @@ jobs:
           node --check assets/rental-tools.js
           node --check assets/owner-form.js
           node --check assets/gallery.js
+          node --check assets/rentals.js
           ARCHIVE_PATH="${RUNNER_TEMP}/${WEBSITE_ARCHIVE}"
           tar czf "${ARCHIVE_PATH}" --exclude='.git' --exclude='.github' -C "${GITHUB_WORKSPACE}" .
           mv "${ARCHIVE_PATH}" "${GITHUB_WORKSPACE}/${WEBSITE_ARCHIVE}"

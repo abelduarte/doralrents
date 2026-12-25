@@ -13,7 +13,7 @@ $landingPages = [
     '' => [
         'path' => '/',
         'title' => 'Doral Rentals | Apartments, Condos & Townhomes for Rent',
-        'h1' => 'Find a Doral rental you feel good about touring',
+        'h1' => 'Find your next home in Doral.',
         'description' => 'See Doral apartments, condos, townhomes, and luxury rentals with local guidance before you tour.',
         'query' => ['q' => 'doral'],
         'intro' => 'See strong Doral rental options and get local guidance before you schedule a tour.',

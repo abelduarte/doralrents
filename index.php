@@ -17,6 +17,7 @@ if ($redirectPath !== null) {
 
 header('Cache-Control: no-cache');
 $pageData = current_landing_page($landingPages);
+$home = $pageData['path'] === '/';
 $canonicalUrl = canonical_url($pageData['path']);
 require_once __DIR__ . '/includes/inventory.php';
 require_once __DIR__ . '/includes/owners.php';
@@ -134,24 +135,35 @@ $searchSnapshot = listing_search_snapshot($listings);
   <link rel="stylesheet" href="<?= h(asset_url('/styles.css')) ?>">
   <script src="<?= h(asset_url('/assets/contact.js')) ?>" defer></script>
   <?php if ($toolsEnabled): ?><script src="<?= h(asset_url('/assets/rental-tools.js')) ?>" defer></script><?php endif; ?>
+  <link rel="stylesheet" href="<?= h(asset_url('/assets/rentals.css')) ?>">
+  <script src="<?= h(asset_url('/assets/rentals.js')) ?>" defer></script>
 </head>
-<body>
+<body class="<?= $home ? 'home' : 'landing' ?>">
   <header class="site-header">
     <a class="brand" href="/" aria-label="Doral Rents home">
       <img class="brand-logo" src="/assets/images/doralrents-logo.png" alt="DoralRents.com">
     </a>
-    <nav class="nav-links" aria-label="Main navigation">
+    <nav id="navigation" class="nav-links" aria-label="Main navigation">
       <a href="/doral-apartments-for-rent">Apartments</a>
       <a href="/efficiencies-in-doral">Efficiencies</a>
       <a href="/doral-condos-for-rent">Condos</a>
       <a href="/doral-townhomes-for-rent">Townhomes</a>
       <a href="/doral-rental-communities">Communities</a>
       <a href="/for-rent-by-owner-doral">By owner</a>
+      <a class="menu-owner" href="/list-your-rental">List your rental</a>
     </nav>
+    <button class="saved-button" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path id="heart" d="M12 21 3 12C-3 4 7 -1 12 6C17 -1 27 4 21 12Z"/></svg>Saved<span></span></button>
+    <button class="menu-button" type="button" aria-label="Menu" aria-controls="navigation" aria-expanded="false" hidden>☰</button>
     <a class="header-call" href="<?php echo h($phone_href); ?>">Call now</a>
   </header>
 
+  <dialog id="saved" aria-labelledby="saved-title">
+    <form method="dialog"><button aria-label="Close saved rentals">×</button></form>
+    <h2 id="saved-title">Saved rentals</h2>
+    <p></p><ul></ul>
+  </dialog>
   <main>
+    <?php if ($home): require __DIR__ . '/includes/home-search.php'; else: ?>
     <section class="hero<?= $toolsEnabled ? ' resource-hero' : '' ?>">
       <div class="hero-copy">
         <h1><?php echo h($pageData['h1']); ?></h1>
@@ -257,14 +269,22 @@ $searchSnapshot = listing_search_snapshot($listings);
       <?php endif; ?>
     </section>
 
+    <?php endif; ?>
     <?php if (!$efficiencyUrl): ?>
     <section class="results-section" id="listings">
       <div class="section-heading">
         <div>
-          <h2><?= $ownerOnly ? 'Rentals by owner' : (!empty($pageData['report']) ? 'Doral asking rents by property type' : 'Current rental listings') ?></h2>
+          <h2><?= $ownerOnly ? 'Rentals by owner' : (!empty($pageData['report']) ? 'Doral asking rents by property type' : ($home ? 'Doral rentals' : 'Current rental listings')) ?></h2>
+          <?php if ($home): ?><span class="result-count"><?= count($listings) ?> shown</span><?php endif; ?>
           <p><?php if (!$idxError): ?>Feed checked <time datetime="<?= $checked->format(DATE_ATOM) ?>"><?= $checked->format('M j, Y · g:i a T') ?></time>. Confirm availability before touring.<?php endif; ?></p>
         </div>
-        <?php if ($ownerOnly): ?><a class="text-link" href="/list-your-rental">List your rental</a>
+        <?php if ($home && $listings): ?>
+          <select id="sort" aria-label="Sort displayed rentals" hidden>
+            <option value="0">Sort by</option>
+            <option value="1">Price ↑</option>
+            <option value="-1">Price ↓</option>
+          </select>
+        <?php elseif ($ownerOnly): ?><a class="text-link" href="/list-your-rental">List your rental</a>
         <?php else: ?><a class="text-link" href="/inquire">Get a shortlist</a><?php endif; ?>
       </div>
 
@@ -301,38 +321,7 @@ $searchSnapshot = listing_search_snapshot($listings);
         </div>
       <?php endif; ?>
 
-      <?php if (!$idxError && $searchSnapshot['count'] > 0): ?>
-        <?php if (!$toolsEnabled): ?>
-        <div class="market-snapshot" aria-label="Current rental search snapshot">
-          <div>
-            <span class="snapshot-label">Current search snapshot</span>
-            <strong><?php echo h($searchSnapshot['count']); ?> rentals shown</strong>
-          </div>
-          <?php if ($searchSnapshot['price_min'] && $searchSnapshot['price_max']): ?>
-            <div>
-              <span class="snapshot-label">Displayed rent range</span>
-              <strong><?php echo h(money($searchSnapshot['price_min'])); ?>-<?php echo h(money($searchSnapshot['price_max'])); ?>/mo</strong>
-            </div>
-          <?php endif; ?>
-          <div>
-            <span class="snapshot-label">Bedroom mix</span>
-            <strong><?php echo h(bed_summary($searchSnapshot['beds'])); ?></strong>
-          </div>
-          <?php if (!empty($searchSnapshot['communities'])): ?>
-            <div>
-              <span class="snapshot-label">Communities appearing here</span>
-              <strong><?php echo h(implode(', ', $searchSnapshot['communities'])); ?></strong>
-            </div>
-          <?php endif; ?>
-        </div>
-        <?php endif; ?>
-        <?php if (!empty($pageData['compare_beds'])) require __DIR__ . '/includes/bed-summary.php'; ?>
-        <?php if ($samples): ?>
-          <?php require __DIR__ . '/includes/area-table.php'; ?>
-        <?php else: ?>
-          <?php require __DIR__ . '/includes/comparison.php'; ?>
-        <?php endif; ?>
-      <?php endif; ?>
+      <?php if (!$home) require __DIR__ . '/includes/market.php'; ?>
       <?php if ($toolsEnabled && !$ownerGuide): require __DIR__ . '/includes/costs.php'; endif; ?>
       <?php if ($listings): ?>
         <?php if ($focused): ?>
@@ -350,7 +339,8 @@ $searchSnapshot = listing_search_snapshot($listings);
           <?php foreach ($listings as $listing): ?>
             <?php
               $photo = listing_photo($listing, $bridge_browser_token);
-              $address = $listing['address'] ?? 'Doral rental';
+              $address = preg_replace('/\s*#\s*0(?=,|$)/', '', $listing['address'] ?? 'Doral rental');
+              $communityName = rental_community_label($listing['community'] ?? '', $doralCommunities);
             ?>
             <article class="listing-card"<?php if ($focused): ?>
               data-price="<?= (int) $listing['price'] ?>" data-type="<?= h($listing['propertySubType']) ?>"
@@ -358,48 +348,50 @@ $searchSnapshot = listing_search_snapshot($listings);
               data-area="<?= h($listing['areaLabel'] ?? '') ?>" data-garage="<?= (int) isset(listing_features($listing)['garage']) ?>"
               data-pool="<?= (int) in_array('Pool', $listing['amenities'] ?? [], true) ?>"
               data-parking="<?= (int) in_array('Assigned', $listing['parkingFeatures'] ?? [], true) ?>"<?php endif; ?>>
-              <a href="<?php echo h(listing_url($listing)); ?>" class="photo-wrap">
-                <?php if ($photo): ?><img src="<?php echo h($photo); ?>" alt="<?php echo h($address); ?>" loading="lazy" onerror="this.remove()"><?php else: ?>View details<?php endif; ?>
-              </a>
+              <?php require __DIR__ . '/includes/card-photos.php'; ?>
               <div class="listing-body">
                 <?php if (isset($listing['areaLabel'])): ?><strong class="area-label"><?= h($listing['areaLabel']) ?></strong><?php endif; ?>
                 <?php if (isset($listing['ownerPhone'])): ?><strong class="area-label">For rent by owner</strong><?php endif; ?>
                 <div class="listing-topline">
-                  <strong><?php echo h(money($listing['price'] ?? null)); ?>/mo</strong>
+                  <strong><?= h(money($listing['price'] ?? null)) ?><?= !empty($listing['price']) ? '/mo' : '' ?></strong>
                   <span><?php echo h($listing['propertySubType'] ?? 'Rental'); ?></span>
                 </div>
                 <a class="listing-title" href="<?php echo h(listing_url($listing)); ?>"><?php echo h($address ?: 'Doral rental'); ?></a>
                 <?php if (!empty($listing['community'])): ?>
-                  <div class="listing-community"><?php echo h($listing['community']); ?></div>
+                  <div class="listing-community"><?php echo h($communityName); ?></div>
                 <?php endif; ?>
                 <div class="listing-meta">
-                  <span><?php echo h($listing['bedrooms'] ?? '-'); ?> bd</span>
+                  <?php if (is_numeric($listing['bedrooms'] ?? null)): ?><span><?= h($listing['bedrooms']) ?> bd</span><?php endif; ?>
                   <?php if ($focused && isset($listing['fullBaths'], $listing['halfBaths'])): ?>
                     <span><?= (int) $listing['fullBaths'] ?> full ba<?= $listing['halfBaths'] ? ' + ' . (int) $listing['halfBaths'] . ' half' : '' ?></span>
-                  <?php else: ?>
-                    <span><?= h($listing['bathrooms'] ?? '-') ?> ba</span>
+                  <?php elseif (is_numeric($listing['bathrooms'] ?? null)): ?>
+                    <span><?= h($listing['bathrooms']) ?> ba</span>
                   <?php endif; ?>
                   <?php if (!empty($listing['livingArea'])): ?><span><?php echo number_format((float) $listing['livingArea']); ?> sqft</span><?php endif; ?>
                 </div>
                 <?php foreach (listing_features($listing) as $feature): ?>
-                  <div class="listing-community"><?= h($feature) ?></div>
+                  <span class="amenity"><?= h($feature) ?></span>
                 <?php endforeach; ?>
                 <?php if ($focused): ?>
                   <?php foreach (['parkingFeatures' => 'Parking', 'amenities' => 'Amenities'] as $field => $label): ?>
                     <?php if (!empty($listing[$field])): ?><p class="features"><b><?= $label ?></b> · <?= h(implode(', ', $listing[$field])) ?></p><?php endif; ?>
                   <?php endforeach; ?>
                 <?php endif; ?>
-                <div class="card-actions">
+              </div>
+              <div class="card-actions">
                   <a href="<?php echo h(listing_url($listing)); ?>">See details</a>
                   <?php if (isset($listing['ownerPhone'])): ?>
                     <a href="tel:<?= h($listing['ownerPhone']) ?>" data-owner>Call owner</a>
-                  <?php else: ?><a href="<?php echo h($phone_href); ?>">Ask about it</a><?php endif; ?>
-                </div>
+                  <?php else: ?><a href="/inquire<?= h(listing_url($listing)) ?>">Request a tour</a><?php endif; ?>
               </div>
             </article>
           <?php endforeach; ?>
         </div>
       <?php endif; ?>
+      <?php if ($home): ?>
+        <div class="rental-links"><a href="/inquire">Request a shortlist</a><a href="/list-your-rental">List your rental</a></div>
+      <?php endif; ?>
+      <?php if ($home) require __DIR__ . '/includes/market.php'; ?>
     </section>
 
     <?php endif; ?>
@@ -483,6 +475,7 @@ $searchSnapshot = listing_search_snapshot($listings);
   </main>
 
   <footer>
+    <?php if ($home): ?><small><a href="https://commons.wikimedia.org/wiki/File:Downtown_Doral,_Florida.jpg">Downtown Doral by Ven-Lib</a> · resized and cropped · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small><?php endif; ?>
     <span>Doral Rents | Local rental guidance</span>
     <a href="<?php echo h($phone_href); ?>">Call now</a>
   </footer>
