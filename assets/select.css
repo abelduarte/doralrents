@@ -1,0 +1,64 @@
+/* Keep native form semantics and touch pickers. Leave room for the chevron. */
+select:not([multiple]):not([size]) {
+  --inset: 14px;
+  appearance: none;
+  min-height: 44px;
+  padding-inline: var(--select-start, var(--inset)) calc(var(--inset) + 24px);
+  border: 1px solid #c5d6cf;
+  border-radius: 10px;
+  background: white url(chevron-down.svg) right var(--inset) center / 18px no-repeat;
+  color: #16392e;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  box-shadow: 0 1px 2px #10372808;
+}
+@media (max-width: 480px) {
+  select:not([multiple]):not([size]) { --inset: clamp(8px, 3vw, 14px); }
+}
+@media (hover: hover) {
+  select:not([disabled]):hover { border-color: #609585; background-color: #f7fbf9; }
+}
+select:not([multiple]):focus, .finder input:not([type=checkbox]):focus {
+  border-color: #0f4b3f;
+  outline: 2px solid #0f4b3f;
+  outline-offset: 1px;
+}
+select:disabled { cursor: default; opacity: .6; }
+
+/* Style the browser's own popup where supported on desktop. */
+@supports (appearance: base-select) {
+  @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+    select:not([multiple]):not([size]), select::picker(select) { appearance: base-select; }
+    select:not([multiple]):not([size]) { display: flex; align-items: center; }
+    select::picker-icon { display: none; }
+    select::picker(select) {
+      margin-block: 5px;
+      min-width: anchor-size(width);
+      width: max-content;
+      max-width: calc(100vw - 24px);
+      max-height: min(360px, 48vh);
+      padding: 5px;
+      border: 1px solid #cfdfd8;
+      border-radius: 12px;
+      box-shadow: 0 10px 32px #102d2426;
+      background: white;
+      color: #16392e;
+    }
+    select option {
+      padding: 10px 12px;
+      border-radius: 7px;
+      font: 500 15px/1.4 system-ui, sans-serif;
+      white-space: normal;
+    }
+    select option:checked { color: #0f4b3f; background: #e2f1eb; font-weight: 650; }
+    select option:is(:hover, :focus-visible) { color: white; background: #0f4b3f; }
+    select option::checkmark { order: 1; margin-left: auto; }
+  }
+}
+@media (forced-colors: active) {
+  select:not([multiple]):not([size]) { appearance: auto; background-image: none; padding-right: 6px; }
+}

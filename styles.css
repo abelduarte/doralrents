@@ -465,23 +465,12 @@ footer {
   stroke-linecap: round;
 }
 .rental-choice, .rent-range label, .bed-options label { position: relative; }
-.rental-choice svg, .rent-range label::before, .rental-choice::after {
+.rental-choice svg, .rent-range label::before {
   position: absolute;
   left: 14px;
   bottom: 14px;
   color: var(--green);
   pointer-events: none;
-}
-.rental-choice::after {
-  content: "";
-  left: auto;
-  right: 18px;
-  bottom: 22px;
-  width: 7px;
-  height: 7px;
-  border: solid currentColor;
-  border-width: 0 1.8px 1.8px 0;
-  transform: rotate(45deg);
 }
 .rental-search select, .rent-range input {
   appearance: none;
@@ -493,7 +482,7 @@ footer {
   font-weight: 450;
   text-overflow: ellipsis;
 }
-.rental-search select { padding: 0 40px 0 43px; }
+.rental-search select { --select-start: 43px; }
 .rent-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .rent-range label::before { content: "$"; font-size: 17px; line-height: 20px; }
 .rent-range input { padding-left: 32px; }

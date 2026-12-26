@@ -67,7 +67,8 @@ if ($staff) {
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Staff | Doral Rents</title><meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="<?= h(asset_url('/assets/admin.css')) ?>"></head><body>
+<link rel="stylesheet" href="<?= h(asset_url('/assets/admin.css')) ?>">
+<link rel="stylesheet" href="<?= h(asset_url('/assets/select.css')) ?>"></head><body>
 <header><div><a href="/"><img src="/assets/images/doralrents-logo.png" alt="Doral Rents"></a>
 <?php if ($staff): ?><form method="post"><?php csrf(); ?><button class="plain" name="action" value="logout">Sign out</button></form><?php endif; ?>
 </div></header>

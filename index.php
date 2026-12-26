@@ -136,6 +136,7 @@ $searchSnapshot = listing_search_snapshot($listings);
   <script src="<?= h(asset_url('/assets/contact.js')) ?>" defer></script>
   <?php if ($toolsEnabled): ?><script src="<?= h(asset_url('/assets/rental-tools.js')) ?>" defer></script><?php endif; ?>
   <link rel="stylesheet" href="<?= h(asset_url('/assets/rentals.css')) ?>">
+  <link rel="stylesheet" href="<?= h(asset_url('/assets/select.css')) ?>">
   <script src="<?= h(asset_url('/assets/rentals.js')) ?>" defer></script>
 </head>
 <body class="<?= $home ? 'home' : 'landing' ?>">
