@@ -476,7 +476,6 @@ $searchSnapshot = listing_search_snapshot($listings);
   </main>
 
   <footer>
-    <?php if ($home): ?><small><a href="https://commons.wikimedia.org/wiki/File:Downtown_Doral,_Florida.jpg">Downtown Doral by Ven-Lib</a> · resized and cropped · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small><?php endif; ?>
     <span>Doral Rents | Local rental guidance</span>
     <a href="<?php echo h($phone_href); ?>">Call now</a>
   </footer>
