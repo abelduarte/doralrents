@@ -68,6 +68,7 @@ if ($indexable) {
   <?php else: ?>
   <meta name="robots" content="noindex,follow">
   <?php endif; ?>
+  <?php design_system(); ?>
   <link rel="stylesheet" href="<?= h(asset_url('/styles.css')) ?>">
   <link rel="stylesheet" href="<?= h(asset_url('/assets/gallery.css')) ?>">
   <script src="<?= h(asset_url('/assets/gallery.js')) ?>" defer></script>
@@ -78,21 +79,12 @@ if ($indexable) {
   <?php if (!$owner): ?><script src="<?= h(asset_url('/assets/contact.js')) ?>" defer></script><?php endif; ?>
 </head>
 <body>
-  <svg width="0" height="0" aria-hidden="true" class="icon-defs">
-    <symbol id="call" viewBox="0 0 24 24"><path d="M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-3 2C10 21 3 14 2 6Q2 3 4 3Z"/></symbol>
-    <symbol id="message" viewBox="0 0 24 24"><path d="M3 21V5q0-2 2-2h14q2 0 2 2v11q0 2-2 2H7ZM8 8h8M8 12h5"/></symbol>
-    <symbol id="bed" viewBox="0 0 24 24"><path d="M2 20v-7q0-2 2-2h16q2 0 2 2v7M2 17h20M4 11V5h16v6M7 11V8h4v3M13 11V8h4v3"/></symbol>
-    <symbol id="bath" viewBox="0 0 24 24"><path d="M2 11h20M4 11q0 8 5 8h6q5 0 5-8M6 11V6a3 3 0 0 1 6 0M10 6h4M8 19l-1 2M16 19l1 2"/></symbol>
-    <symbol id="area" viewBox="0 0 24 24"><path d="M10 3H3v18h18v-7M14 3h3M20 3h1v2M21 8v3M8 3v5H3"/></symbol>
-  </svg>
-  <header class="site-header">
-    <a class="brand" href="<?= $homeUrl ?>" aria-label="<?= h(tr('Doral Rents home')) ?>">
-      <img class="brand-logo" src="/assets/images/doralrents-logo.webp" alt="DoralRents.com">
-    </a>
+  <?php require __DIR__ . '/includes/icons.php'; ?>
+  <?php site_header($homeUrl); ?>
     <?php if ($listing): ?>
     <a class="locale-switch" lang="<?= $es ? 'en' : 'es' ?>" href="<?= h(listing_url($listing, !$es)) ?>"><?= $es ? 'English' : 'Español' ?></a>
     <?php endif; ?>
-    <?php if (!$owner || $listing): ?><a class="header-call" href="<?php echo h($phone_href); ?>"><svg aria-hidden="true"><use href="#call"/></svg><?= $owner ? tr('Call owner') : tr('Call now') ?></a><?php endif; ?>
+    <?php if (!$owner || $listing): ?><a class="button header-call" href="<?php echo h($phone_href); ?>"><svg aria-hidden="true"><use href="#call"/></svg><?= $owner ? tr('Call owner') : tr('Call now') ?></a><?php endif; ?>
   </header>
   <main class="detail-page">
     <a class="back-link" href="<?= $homeUrl ?>"><?= h(tr('Back to Doral rentals')) ?></a>
@@ -104,12 +96,8 @@ if ($indexable) {
         <aside class="detail-summary">
           <?php if ($owner): ?><strong class="area-label"><?= h(tr('For rent by owner')) ?></strong><p><?= h(tr($listing['propertySubType'])) ?> · <?= h(($listing['community'] ?? '') ?: 'Doral') ?></p><?php endif; ?>
           <h1><?php echo h($address); ?></h1>
-          <div class="detail-price"><?php echo h(money($listing['price'] ?? null)); ?><?= h(tr('/mo')) ?></div>
-          <div class="listing-meta">
-            <span><svg aria-hidden="true"><use href="#bed"/></svg><?php echo h($listing['bedrooms'] ?? '-'); ?> <?= h(tr('bd')) ?></span>
-            <span><svg aria-hidden="true"><use href="#bath"/></svg><?php echo h($listing['bathrooms'] ?? '-'); ?> <?= h(tr('ba')) ?></span>
-            <?php if (!empty($listing['livingArea'])): ?><span><svg aria-hidden="true"><use href="#area"/></svg><?php echo number_format((float) $listing['livingArea']); ?> <?= h(tr('sqft')) ?></span><?php endif; ?>
-          </div>
+          <div class="detail-price"><?= rental_price($listing) ?></div>
+          <?php property_facts($listing); ?>
           <?php if ($es && !$owner): ?>
             <p><?= h(tr($listing['propertySubType'] ?? 'Rental')) ?> · <?= h(($listing['community'] ?? '') ?: 'Doral') ?></p>
           <?php endif; ?>
@@ -141,9 +129,6 @@ if ($indexable) {
       </section>
     <?php endif; ?>
   </main>
-  <?php if (!$owner || $listing): ?><div class="mobile-cta">
-    <a href="<?php echo h($phone_href); ?>"><svg aria-hidden="true"><use href="#call"/></svg><?= $owner ? tr('Call owner') : tr('Call now') ?></a>
-    <a href="<?php echo h($sms_href); ?>"><svg aria-hidden="true"><use href="#message"/></svg><?= $owner ? tr('Text owner') : tr('Text') ?></a>
-  </div><?php endif; ?>
+  <?php if (!$owner || $listing) mobile_actions($phone_href, $sms_href, $owner); ?>
 </body>
 </html>

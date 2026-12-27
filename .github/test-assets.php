@@ -18,3 +18,27 @@ foreach (array_merge(glob("$root/*.php"), glob("$root/includes/*.php")) as $temp
 }
 if (!$urls) throw new RuntimeException('No versioned assets found');
 echo count($urls) . " versioned assets checked.\n";
+
+// Keep every HTML entry point on the shared foundation.
+foreach (glob("$root/*.php") as $file) {
+    $template = file_get_contents($file);
+    if (stripos($template, '<!doctype html>') !== false && !str_contains($template, 'design_system();')) {
+        throw new RuntimeException("Missing design system in $file");
+    }
+}
+
+foreach (['/', '/es'] as $path) {
+    $_SERVER['REQUEST_URI'] = $path;
+    if (rental_price([]) !== h(tr('Price on request')) || rental_price(['price'=>2850]) !== '$2,850' . tr('/mo')) {
+        throw new RuntimeException("Rental price mismatch on $path");
+    }
+    ob_start();
+    property_facts(['bedrooms'=>0, 'fullBaths'=>2, 'halfBaths'=>1, 'livingArea'=>1450], true);
+    $facts = ob_get_clean();
+    foreach (['0 ' . tr('bd'), '2 ' . tr('full ba') . ' + 1', '1,450 ' . tr('sqft')] as $label) {
+        if (!str_contains($facts, $label)) throw new RuntimeException("Missing property fact $label on $path");
+    }
+}
+$_SERVER['REQUEST_URI'] = '/design-system';
+if (dispatch_site_route() !== "$root/design-system.php") throw new RuntimeException('Missing component preview route');
+echo "Design system entry points, prices and property facts passed.\n";

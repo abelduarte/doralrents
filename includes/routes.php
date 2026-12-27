@@ -79,7 +79,7 @@ function dispatch_site_route(): ?string
     $es = spanish_request();
     $inquiry = inquiry_url($es);
     $routes = [
-        '/admin'=>'admin', '/admin/listings'=>'admin', $inquiry=>'inquire',
+        '/design-system'=>'design-system', '/admin'=>'admin', '/admin/listings'=>'admin', $inquiry=>'inquire',
         '/list-your-rental'=>'owners', '/contact-event'=>'contact-event',
     ];
     $handler = $routes[$path] ?? null;

@@ -25,7 +25,7 @@
         <input name="min_price" inputmode="numeric" value="<?= h($filters['min_price']) ?>" placeholder="<?= h(tr('$ Min rent')) ?>" aria-label="<?= h(tr('Minimum monthly rent')) ?>">
         <label><input type="checkbox" name="source" value="owner" <?= $ownerOnly ? 'checked' : '' ?>> <?= h(tr('By owner only')) ?></label>
     </div>
-    <button type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><?= h(tr('Search rentals')) ?></button>
+    <button class="button primary" type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><?= h(tr('Search rentals')) ?></button>
   </form>
   <nav aria-label="<?= h(tr('Popular searches')) ?>">
     <a href="<?= h($localPages['doral-rentals-under-3000']['path']) ?>"><?= h(tr('Under $3,000')) ?></a>

@@ -43,10 +43,13 @@
     }));
     preview.querySelector('strong').textContent = '$' + Number(get('rent')).toLocaleString('en-US') + '/mo';
     preview.querySelector('h3').textContent = get('address') + (get('unit') ? ' #' + get('unit').replace(/^#+/, '') : '') + ', Doral, FL';
+    preview.querySelector('[data-fact=bed]').textContent = +get('beds') ? get('beds') + ' bd' : 'Studio';
+    preview.querySelector('[data-fact=bath]').textContent = (+get('baths') + get('half') / 2) + ' ba';
+    const area = preview.querySelector('[data-fact=area]');
+    area.parentElement.hidden = !get('size');
+    area.textContent = Number(get('size')).toLocaleString('en-US') + ' sqft';
     preview.querySelector('p').textContent = [
-      [form.querySelector('.types :checked').parentElement.textContent.trim(), get('community'),
-        +get('beds') ? get('beds') + ' bd' : 'Studio', (+get('baths') + get('half') / 2) + ' ba',
-        get('size') && get('size') + ' sq ft'].filter(Boolean).join(' · '),
+      [form.querySelector('.types :checked').parentElement.textContent.trim(), get('community')].filter(Boolean).join(' · '),
       features.join(' · '), get('description'), 'Call or text ' + get('phone')
     ].filter(Boolean).join('\n\n');
   }

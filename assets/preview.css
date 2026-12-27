@@ -1,0 +1,29 @@
+.catalog { width:min(1000px,100% - 2 * var(--gutter)); margin:var(--space-12) auto var(--space-16) }
+.catalog h1 { margin:0 0 var(--space-4) }
+.catalog nav, .catalog .actions, .choices { display:flex; gap:12px 22px; flex-wrap:wrap; align-items:center }
+.catalog nav { color:var(--green); font-weight:650 }
+.catalog nav a:hover { text-decoration:underline }
+.catalog section { border-top:1px solid var(--line); margin-top:var(--space-8); padding-top:var(--space-8) }
+.catalog h2 { margin-bottom:var(--space-6) }
+.swatches { display:grid; grid-template-columns:repeat(8,1fr); gap:12px; font-size:14px }
+.swatches span { display:block; height:64px; border-radius:var(--radius); margin-bottom:8px }
+.type-samples { margin-top:32px }
+.type-samples strong { font-size:var(--title); line-height:1.15; color:var(--green-2); letter-spacing:-.035em }
+.type-samples h3 { font-size:var(--heading) }
+.type-samples :is(h3,p) { margin:8px 0 }
+.type-samples small, #details p { color:var(--muted) }
+.samples { display:grid; grid-template-columns:minmax(0,420px) 1fr; gap:clamp(24px,5vw,64px); align-items:start }
+#details h3 { font-size:24px; margin:16px 0 }
+.catalog .rent-table { margin-top:24px }
+.catalog .choices label { display:flex; align-items:center }
+.catalog .choices input { width:18px; min-height:18px; margin:0 }
+.catalog .actions button { width:auto }
+.catalog section > .actions { margin-top:20px }
+@media(max-width:800px) {
+  .swatches { grid-template-columns:repeat(4,1fr); font-size:12px }
+  .samples { grid-template-columns:minmax(0,1fr) }
+  .catalog { margin-top:24px }
+}
+.scale { display:flex; flex-wrap:wrap; gap:24px; margin-top:24px; font-size:13px; color:var(--muted) }
+.scale span { display:block; height:8px; background:var(--green); margin-bottom:6px }
+.samples > * { min-width:0 }

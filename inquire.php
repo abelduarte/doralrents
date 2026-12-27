@@ -66,17 +66,17 @@ if ($sent) unset($_SESSION['sent']);
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,follow">
   <title><?= h($title) ?> | Doral Rents</title>
+  <?php design_system(); ?>
   <link rel="stylesheet" href="<?= h(asset_url('/styles.css')) ?>">
   <?php if (!$report): ?><script src="<?= h(asset_url('/assets/contact.js')) ?>" defer></script><?php endif; ?>
 </head>
 <body>
-<main class="owner-form">
-  <div class="inquiry-header">
-    <a href="<?= $homeUrl ?>"><img class="brand-logo" src="/assets/images/doralrents-logo.webp" alt="Doral Rents"></a>
+  <?php site_header($homeUrl); ?>
     <?php if (!$unavailable && !$sent): ?>
       <a class="locale-switch" lang="<?= $es ? 'en' : 'es' ?>" href="<?= h($switchUrl) ?>"><?= $es ? 'English' : 'Español' ?></a>
     <?php endif; ?>
-  </div>
+  </header>
+<main class="owner-form">
   <h1><?= h($title) ?></h1>
   <?php if ($listing): ?><a class="text-link" href="<?= h(listing_url($listing, $es)) ?>"><?= h($listing['address']) ?></a><?php endif; ?>
   <?php if ($error): ?><p role="alert" class="alert"><?= h($error) ?></p><?php endif; ?>
@@ -96,7 +96,7 @@ if ($sent) unset($_SESSION['sent']);
       <label><?= h($report ? tr('What should we investigate?') : ($listing ? tr('Preferred tour times and questions') : tr('Budget, bedrooms and move-in date'))) ?>
         <textarea rows="5" maxlength="2000" name="message" <?= $report ? 'required' : '' ?>><?= h($_POST['message'] ?? $prefill) ?></textarea>
       </label>
-      <button><?= h($report ? tr('Send report') : tr('Send request')) ?></button>
+      <button class="button primary"><?= h($report ? tr('Send report') : tr('Send request')) ?></button>
     </form>
   <?php endif; ?>
   <a href="<?= $homeUrl ?>" class="text-link"><?= h(tr('Back to Doral rentals')) ?></a>

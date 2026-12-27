@@ -148,6 +148,7 @@ $searchSnapshot = listing_search_snapshot($listings);
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <?php design_system(); ?>
   <link rel="stylesheet" href="<?= h(asset_url('/styles.css')) ?>">
   <script src="<?= h(asset_url('/assets/contact.js')) ?>" defer></script>
   <?php if ($toolsEnabled): ?><script src="<?= h(asset_url('/assets/rental-tools.js')) ?>" defer></script><?php endif; ?>
@@ -156,10 +157,8 @@ $searchSnapshot = listing_search_snapshot($listings);
   <script src="<?= h(asset_url('/assets/rentals.js')) ?>" defer></script>
 </head>
 <body class="<?= $home ? 'home' : 'landing' ?>">
-  <header class="site-header">
-    <a class="brand" href="<?= h($localPages['']['path']) ?>" aria-label="<?= h(tr('Doral Rents home')) ?>">
-      <img class="brand-logo" src="/assets/images/doralrents-logo.webp" alt="DoralRents.com">
-    </a>
+  <?php require __DIR__ . '/includes/icons.php'; ?>
+  <?php site_header($localPages['']['path']); ?>
     <nav id="navigation" class="nav-links" aria-label="<?= h(tr('Main navigation')) ?>">
       <a href="<?= h($localPages['doral-apartments-for-rent']['path']) ?>"><?= h(tr('Apartments')) ?></a>
       <a href="<?= h($localPages['efficiencies-in-doral']['path']) ?>"><?= h(tr('Efficiencies')) ?></a>
@@ -174,7 +173,7 @@ $searchSnapshot = listing_search_snapshot($listings);
     </nav>
     <button class="saved-button" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path id="heart" d="M12 21 3 12C-3 4 7 -1 12 6C17 -1 27 4 21 12Z"/></svg><?= h(tr('Saved')) ?><span></span></button>
     <button class="menu-button" type="button" aria-label="<?= h(tr('Menu')) ?>" aria-controls="navigation" aria-expanded="false" hidden>☰</button>
-    <a class="header-call" href="<?php echo h($phone_href); ?>"><?= h(tr('Call now')) ?></a>
+    <a class="button header-call" href="<?php echo h($phone_href); ?>"><?= h(tr('Call now')) ?></a>
   </header>
 
   <dialog id="saved" aria-labelledby="saved-title">
@@ -280,7 +279,7 @@ $searchSnapshot = listing_search_snapshot($listings);
           <?= h(tr('For rent by owner only')) ?>
           <input type="checkbox" role="switch" name="source" value="owner" <?= $ownerOnly ? 'checked' : '' ?>>
         </label>
-        <button type="submit">
+        <button class="button primary" type="submit">
           <svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
           <?= h(tr('Search rentals')) ?>
         </button>
@@ -350,7 +349,7 @@ $searchSnapshot = listing_search_snapshot($listings);
             <label><?= h(tr('Bedrooms')) ?><select data-filter="beds"><option value=""><?= h(tr('All sizes')) ?></option></select></label>
             <label><?= h(tr('Full bathrooms')) ?><select data-filter="baths"><option value=""><?= h(tr('Any')) ?></option></select></label>
             <label><?= h(tr('Max rent ($)')) ?><input type="number" min="0" inputmode="numeric" data-filter="price"></label>
-            <button type="button"><?= h(tr('Reset filters')) ?></button>
+            <button class="button" type="button"><?= h(tr('Reset filters')) ?></button>
             <output aria-live="polite"></output>
           </div>
         <?php endif; ?>
@@ -361,50 +360,10 @@ $searchSnapshot = listing_search_snapshot($listings);
               $photo = listing_photo($listing, $bridge_browser_token);
               $address = preg_replace('/\s*#\s*0(?=,|$)/', '', $listing['address'] ?? 'Doral rental');
               $communityName = rental_community_label($listing['community'] ?? '', $doralCommunities);
+              $detailUrl = listing_url($listing, $es);
+              $tourUrl = isset($listing['ownerPhone']) ? null : inquiry_url($es, $listing);
+              require __DIR__ . '/includes/property-card.php';
             ?>
-            <article class="listing-card"<?php if ($focused): ?>
-              data-price="<?= (int) $listing['price'] ?>" data-type="<?= h(tr($listing['propertySubType'] ?? 'Rental')) ?>"
-              data-beds="<?= h($listing['bedrooms'] ?? '') ?>" data-baths="<?= h($listing['fullBaths'] ?? '') ?>"
-              data-area="<?= h($listing['areaLabel'] ?? '') ?>" data-garage="<?= (int) isset(listing_features($listing)['garage']) ?>"
-              data-pool="<?= (int) in_array('Pool', $listing['amenities'] ?? [], true) ?>"
-              data-parking="<?= (int) in_array('Assigned', $listing['parkingFeatures'] ?? [], true) ?>"<?php endif; ?>>
-              <?php require __DIR__ . '/includes/card-photos.php'; ?>
-              <div class="listing-body">
-                <?php if (isset($listing['areaLabel'])): ?><strong class="area-label"><?= h($listing['areaLabel']) ?></strong><?php endif; ?>
-                <?php if (isset($listing['ownerPhone'])): ?><strong class="area-label"><?= h(tr('For rent by owner')) ?></strong><?php endif; ?>
-                <div class="listing-topline">
-                  <strong><?= h(money($listing['price'] ?? null)) ?><?= !empty($listing['price']) ? tr('/mo') : '' ?></strong>
-                  <span><?php echo h(tr($listing['propertySubType'] ?? 'Rental')); ?></span>
-                </div>
-                <a class="listing-title" href="<?php echo h(listing_url($listing, $es)); ?>"><?php echo h($address ?: 'Doral rental'); ?></a>
-                <?php if (!empty($listing['community'])): ?>
-                  <div class="listing-community"><?php echo h($communityName); ?></div>
-                <?php endif; ?>
-                <div class="listing-meta">
-                  <?php if (is_numeric($listing['bedrooms'] ?? null)): ?><span><?= h($listing['bedrooms']) ?> <?= h(tr('bd')) ?></span><?php endif; ?>
-                  <?php if ($focused && isset($listing['fullBaths'], $listing['halfBaths'])): ?>
-                    <span><?= (int) $listing['fullBaths'] ?> <?= h(tr('full ba')) ?><?= $listing['halfBaths'] ? ' + ' . (int) $listing['halfBaths'] . ($es ? ' medio baño' : ' half') : '' ?></span>
-                  <?php elseif (is_numeric($listing['bathrooms'] ?? null)): ?>
-                    <span><?= h($listing['bathrooms']) ?> <?= h(tr('ba')) ?></span>
-                  <?php endif; ?>
-                  <?php if (!empty($listing['livingArea'])): ?><span><?php echo number_format((float) $listing['livingArea']); ?> <?= h(tr('sqft')) ?></span><?php endif; ?>
-                </div>
-                <?php foreach (listing_features($listing) as $feature): ?>
-                  <span class="amenity"><?= h(tr($feature)) ?></span>
-                <?php endforeach; ?>
-                <?php if ($focused): ?>
-                  <?php foreach (['parkingFeatures' => 'Parking', 'amenities' => 'Amenities'] as $field => $label): ?>
-                    <?php if (!empty($listing[$field])): ?><p class="features"><b><?= h(tr($label)) ?></b> · <?= h(implode(', ', array_map('tr', $listing[$field]))) ?></p><?php endif; ?>
-                  <?php endforeach; ?>
-                <?php endif; ?>
-              </div>
-              <div class="card-actions">
-                  <a href="<?php echo h(listing_url($listing, $es)); ?>"><?= h(tr('See details')) ?></a>
-                  <?php if (isset($listing['ownerPhone'])): ?>
-                    <a href="tel:<?= h($listing['ownerPhone']) ?>" data-owner><?= h(tr('Call owner')) ?></a>
-                  <?php else: ?><a href="<?= h(inquiry_url($es, $listing)) ?>"><?= h(tr('Request a tour')) ?></a><?php endif; ?>
-              </div>
-            </article>
           <?php endforeach; ?>
         </div>
       <?php endif; ?>
@@ -494,18 +453,7 @@ $searchSnapshot = listing_search_snapshot($listings);
     <?php endif; ?>
   </main>
 
-  <footer>
-    <span><?= h(tr('Doral Rents | Local rental guidance')) ?></span>
-    <a href="<?php echo h($phone_href); ?>"><?= h(tr('Call now')) ?></a>
-  </footer>
-
-  <?php if ($ownerOnly): ?>
-  <div class="mobile-cta"><a href="#listings"><?= h(tr('By owner')) ?></a><a href="/list-your-rental"><?= h(tr('List a home')) ?></a></div>
-  <?php else: ?>
-  <div class="mobile-cta">
-    <a href="<?php echo h($phone_href); ?>"><?= h(tr('Call now')) ?></a>
-    <a href="<?php echo h($sms_href); ?>"><?= h(tr('Text')) ?></a>
-  </div>
-  <?php endif; ?>
+  <?php require __DIR__ . '/includes/site-footer.php'; ?>
+  <?php mobile_actions($phone_href, $sms_href, false, $ownerOnly); ?>
 </body>
 </html>

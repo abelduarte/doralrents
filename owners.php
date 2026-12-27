@@ -53,22 +53,23 @@ $previous = fn($key,$default='') => h(is_string($_POST[$key] ?? null) ? $_POST[$
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,follow">
 <title><?= $title ?> | Doral Rents</title>
+<?php design_system(); ?>
 <link rel="stylesheet" href="<?= h(asset_url('/assets/owner-form.css')) ?>">
 <link rel="stylesheet" href="<?= h(asset_url('/assets/select.css')) ?>">
 <script src="<?= h(asset_url('/assets/owner-form.js')) ?>" defer></script>
 </head>
 <body>
-<header>
-  <a href="/"><img src="/assets/images/doralrents-logo.webp" alt="Doral Rents"></a>
+<?php require __DIR__ . '/includes/icons.php'; ?>
+<?php site_header('/'); ?>
   <a href="<?= $remove ? '/list-your-rental' : '/list-your-rental?remove' ?>"><?= $remove ? 'List your rental' : 'Remove a rental' ?></a>
 </header>
 <?php if (isset($_SESSION['notice'])): ?>
   <main class="single" role="status">
     <h1><?= isset($_SESSION['code']) ? 'Your rental is live' : 'Listing removed' ?></h1>
-    <p><?= h($_SESSION['notice']) ?></p>
+    <p class="notice"><?= h($_SESSION['notice']) ?></p>
     <?php if (isset($_SESSION['code'])): ?>
       <code><?= h($_SESSION['code']) ?></code>
-      <button type="button" id="copy" hidden>Copy removal code</button>
+      <button class="button primary" type="button" id="copy" hidden>Copy removal code</button>
     <?php endif; ?>
     <p><a href="/for-rent-by-owner-doral">Browse rentals by owner →</a></p>
   </main>
@@ -77,7 +78,7 @@ $previous = fn($key,$default='') => h(is_string($_POST[$key] ?? null) ? $_POST[$
     <p>Enter the private code you received when you published your home.</p>
     <?php if ($error): ?><p role="alert"><?= h($error) ?></p><?php endif; ?>
     <form method="post"><?php csrf(); ?><label>Removal code<input name="code" required autocomplete="off"></label>
-    <button name="action" value="remove">Remove my listing</button></form>
+    <button class="button danger" name="action" value="remove">Remove my listing</button></form>
   </main>
 <?php else: ?>
 <main class="workspace">
@@ -150,13 +151,19 @@ $previous = fn($key,$default='') => h(is_string($_POST[$key] ?? null) ? $_POST[$
     <section>
       <h2 tabindex="-1">Review your listing</h2>
       <p>Your home will be published immediately for 30 days. Renters will see your phone number.</p>
-      <div id="preview" hidden><img alt="Rental cover"><div class="preview-strip"></div><div><strong></strong><h3></h3><p></p></div></div>
+      <div id="preview" hidden>
+        <img alt="Rental cover">
+        <div class="preview-strip"></div>
+        <strong></strong><h3></h3>
+        <?php render_facts(['bed'=>'', 'bath'=>'', 'area'=>'']); ?>
+        <p></p>
+      </div>
       <label class="consent"><input type="checkbox" name="consent" value="yes" required>I own this rental, have permission to use these photos and agree to publish my address, phone number and listing details.</label>
     </section>
     <footer>
-      <button type="button" id="back" hidden>← Back</button>
-      <button type="button" id="next" hidden>Continue <span aria-hidden="true">→</span></button>
-      <button name="action" value="submit">Publish rental</button>
+      <button class="button secondary" type="button" id="back" hidden>← Back</button>
+      <button class="button primary" type="button" id="next" hidden>Continue <span aria-hidden="true">→</span></button>
+      <button class="button primary" name="action" value="submit">Publish rental</button>
     </footer>
   </form>
 </main>

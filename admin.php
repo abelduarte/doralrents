@@ -67,18 +67,20 @@ if ($staff) {
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Staff | Doral Rents</title><meta name="robots" content="noindex,nofollow">
+<?php design_system(); ?>
 <link rel="stylesheet" href="<?= h(asset_url('/assets/admin.css')) ?>">
-<link rel="stylesheet" href="<?= h(asset_url('/assets/select.css')) ?>"></head><body>
-<header><div><a href="/"><img src="/assets/images/doralrents-logo.webp" alt="Doral Rents"></a>
-<?php if ($staff): ?><form method="post"><?php csrf(); ?><button class="plain" name="action" value="logout">Sign out</button></form><?php endif; ?>
-</div></header>
+<link rel="stylesheet" href="<?= h(asset_url('/assets/select.css')) ?>"></head><body class="staff">
+<?php require __DIR__ . '/includes/icons.php'; ?>
+<?php site_header('/'); ?>
+<?php if ($staff): ?><form method="post"><?php csrf(); ?><button class="button secondary" name="action" value="logout">Sign out</button></form><?php endif; ?>
+</header>
 <main>
 <?php if ($error): ?><p role="alert"><?= h($error) ?></p><?php endif; ?>
 <?php if (!$staff): ?>
 <form class="login" method="post"><?php csrf(); ?><h1>Staff sign in</h1>
 <p>Manage rental inquiries and owner listings.</p>
 <label>Staff key<input type="password" name="key" autocomplete="current-password" required></label>
-<button name="action" value="login">Sign in</button></form>
+<button class="button" name="action" value="login">Sign in</button></form>
 <?php else: ?>
 <nav><a <?= !$listings ? 'aria-current="page"' : '' ?> href="/admin">Leads <b><?= $new ?> new</b></a>
 <a <?= $listings ? 'aria-current="page"' : '' ?> href="/admin/listings">Owner listings <b><?= count($reports) ?> reported</b></a></nav>
@@ -88,7 +90,7 @@ if ($staff) {
 <form class="tools" method="get"><input name="q" aria-label="Search" placeholder="<?= $listings ? 'Address, community or phone' : 'Name, phone, email or property' ?>" value="<?= h($q) ?>">
 <select name="filter" aria-label="Status"><option value="">All statuses</option>
 <?php foreach ($filters as $v): ?><option <?= $filter === $v ? 'selected' : '' ?>><?= $v ?></option><?php endforeach; ?></select>
-<button>Search</button><a href="<?= h($path) ?>">Reset</a></form>
+<button class="button">Search</button><a href="<?= h($path) ?>">Reset</a></form>
 <?php if (!$items): ?><article><h2><?= $q || $filter ? 'No matches' : ($listings ? 'No current owner listings' : 'No inquiries yet') ?></h2>
 <p><?= $q || $filter ? 'Try another search or clear the filters.' : ($listings ? 'New owner rentals will appear here as soon as they publish.' : 'New requests will appear here with contact information and the property requested.') ?></p></article><?php endif; ?>
 <?php foreach (array_slice($items, ($page-1)*20, 20) as $row): ?>
@@ -105,7 +107,8 @@ if ($staff) {
 <div>
 <span class="tag"><?= $row['published'] ? 'Live' : 'Hidden' ?></span> Expires <?= stamp($row['expires']) ?>
 <h2><?= h($row['address']) ?></h2>
-<strong>$<?= number_format($row['price']) ?>/mo</strong> · <?= h($row['propertySubType']) ?> · <?= $row['bedrooms'] ?> bd · <?= $row['bathrooms'] ?> ba
+<strong><?= rental_price($row) ?></strong> · <?= h($row['propertySubType']) ?>
+<?php property_facts($row); ?>
 <p><?= h($row['remarks']) ?></p>
 <div class="links"><a href="tel:<?= h($row['ownerPhone']) ?>"><?= h($row['ownerPhone']) ?></a>
 <?php if ($row['published']): ?><a href="<?= h(listing_url($row)) ?>">View listing ↗</a><?php endif; ?></div>
@@ -114,16 +117,16 @@ if ($staff) {
 <?php foreach ($reports[$id] ?? [] as $report): ?><p class="flag">Reported <?= stamp($report['created']) ?> · <?= h($report['message']) ?></p><?php endforeach; ?>
 <div class="actions">
 <?php if ($row['reviewed']): ?>
-<button name="action" value="block_search">Disable search indexing</button>
+<button class="button" name="action" value="block_search">Disable search indexing</button>
 <?php elseif (owner_search_ready($row) && !isset($reports[$id])): ?>
 <p>Confirm permission to publish, original photos, accurate details and a unique description before allowing indexing.</p>
-<button name="action" value="allow_search">Allow search indexing</button>
+<button class="button" name="action" value="allow_search">Allow search indexing</button>
 <?php else: ?>
 <p>Indexing off. Review requires an active listing, no open reports, two photos and a description of at least 25 words.</p>
 <?php endif; ?>
-<button name="action" value="<?= $row['published'] ? 'hide' : 'restore' ?>"><?= $row['published'] ? 'Hide listing' : 'Restore listing' ?></button>
-<?php if (isset($reports[$id])): ?><button class="plain" name="action" value="resolve">Clear reports</button><?php endif; ?>
-<details><summary>Remove</summary><button class="danger" name="action" value="delete">Permanently delete listing</button></details>
+<button class="button" name="action" value="<?= $row['published'] ? 'hide' : 'restore' ?>"><?= $row['published'] ? 'Hide listing' : 'Restore listing' ?></button>
+<?php if (isset($reports[$id])): ?><button class="button secondary" name="action" value="resolve">Clear reports</button><?php endif; ?>
+<details><summary>Remove</summary><button class="button danger" name="action" value="delete">Permanently delete listing</button></details>
 </div></form>
 <?php else: ?>
 <span class="tag"><?= h($row['stage']) ?></span> <?= stamp($row['created']) ?>
@@ -138,8 +141,8 @@ if ($staff) {
 <div class="actions">
 <label>Status<select name="stage"><?php foreach (LEAD_STAGES as $v): ?><option <?= $row['stage']===$v ? 'selected' : '' ?>><?= $v ?></option><?php endforeach; ?></select></label>
 <label class="notes">Private notes<textarea rows="2" name="notes" maxlength="4000"><?= h($row['notes']) ?></textarea></label>
-<button name="action" value="save">Save</button>
-<details><summary>Delete</summary><button class="danger" name="action" value="erase">Permanently delete lead</button></details>
+<button class="button" name="action" value="save">Save</button>
+<details><summary>Delete</summary><button class="button danger" name="action" value="erase">Permanently delete lead</button></details>
 </div></form>
 <?php endif; ?></article>
 <?php endforeach; ?>
