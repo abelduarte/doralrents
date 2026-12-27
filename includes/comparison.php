@@ -5,8 +5,8 @@ foreach ($listings as $row) {
     if (empty($row['price'])) {
         continue;
     }
-    $bed = isset($row['bedrooms']) ? $row['bedrooms'] . ' bd' : 'Beds unspecified';
-    $type = $row['propertySubType'] ?: 'Rental';
+    $bed = isset($row['bedrooms']) ? $row['bedrooms'] . ' ' . tr('bd') : tr('Beds unspecified');
+    $type = tr($row['propertySubType'] ?: 'Rental');
     $communityName = trim(explode(',', $row['community'] ?? '')[0]);
     $group = !empty($pageData['report']) ? $type : ($communityName ?: $type);
     $groups[$group . ' · ' . $bed][] = (float) $row['price'];
@@ -15,9 +15,9 @@ ksort($groups, SORT_NATURAL | SORT_FLAG_CASE);
 ?>
 <?php if ($groups): ?>
 <details class="rent-table" <?= !empty($pageData['report']) ? 'open' : '' ?>>
-  <summary>Compare monthly rents · <?= h($pageData['community']['name'] ?? 'Doral') ?></summary>
+  <summary><?= h(tr('Compare monthly rents ·')) ?> <?= h($pageData['community']['name'] ?? 'Doral') ?></summary>
   <table>
-    <thead><tr><th scope="col"><?= !empty($pageData['report']) ? 'Type' : 'Community' ?> &amp; beds</th><th scope="col">Homes</th><th scope="col">Asking rent</th></tr></thead>
+    <thead><tr><th scope="col"><?= !empty($pageData['report']) ? tr('Type') : tr('Community') ?> <?= h(tr('& beds')) ?></th><th scope="col"><?= h(tr('Homes')) ?></th><th scope="col"><?= h(tr('Asking rent')) ?></th></tr></thead>
     <tbody>
       <?php foreach ($groups as $label => $prices): ?>
         <tr>
@@ -28,10 +28,10 @@ ksort($groups, SORT_NATURAL | SORT_FLAG_CASE);
       <?php endforeach; ?>
     </tbody>
   </table>
-  <p><?= $ownerOnly ? 'This sample covers owner listings.' : 'This sample includes matching owner listings and up to ' . $sampleLimit . ' rentals from Duarte Realty Group.' ?> Ranges use advertised monthly rent before fees and concessions. They do not represent signed leases or a citywide average.</p>
-  <?php if (empty($pageData['report'])): ?><a class="text-link" href="/doral-rent-report">Compare Doral rents by property type</a><?php endif; ?>
+  <p><?= $ownerOnly ? tr('This sample covers owner listings.') : tr('This sample includes matching owner listings and up to ') . $sampleLimit . tr(' rentals from Duarte Realty Group.') ?> <?= h(tr('Ranges use advertised monthly rent before fees and concessions. They do not represent signed leases or a citywide average.')) ?></p>
+  <?php if (empty($pageData['report'])): ?><a class="text-link" href="<?= h($localPages['doral-rent-report']['path']) ?>"><?= h(tr('Compare Doral rents by property type')) ?></a><?php endif; ?>
   <?php if (!empty($pageData['report'])): ?>
-    <p>Cite <a class="text-link" href="<?= h($canonicalUrl) ?>">Doral Rents, Doral Rent Report</a>, accessed <?= $checked->format('F j, Y') ?>. Include the sample size (<?= count($listings) ?> listings) and date because availability changes.</p>
+    <p><?= h(tr('Cite')) ?> <a class="text-link" href="<?= h($canonicalUrl) ?>"><?= h(tr('Doral Rents, Doral Rent Report')) ?></a><?= h(tr(', accessed')) ?> <?= $checked->format($es ? 'd/m/Y' : 'F j, Y') ?><?= h(tr('. Include the sample size (')) ?><?= count($listings) ?> <?= h(tr('listings) and date because availability changes.')) ?></p>
   <?php endif; ?>
 </details>
 <?php endif; ?>

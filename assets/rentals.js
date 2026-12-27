@@ -1,4 +1,5 @@
 (() => {
+  const es = document.documentElement.lang === 'es';
   const menu = document.querySelector('.menu-button');
   const nav = document.querySelector('#navigation');
   menu.hidden = false;
@@ -50,23 +51,28 @@
         /^\/rentals\/[a-z0-9-]+\/[\w.-]+$/.test(path) && typeof name === 'string'));
     } catch { persistent = false; }
   }
+  // Persist one key per rental, including favorites saved before Spanish URLs existed.
+  const savedKey = path => path.replace(/^\/es\/alquiler\//, '/rentals/');
   function refresh() {
     savedButton.querySelector('span').textContent = saved.size || '';
     document.querySelectorAll('.save').forEach(button => {
       const path = button.parentElement.querySelector('a').pathname;
-      button.setAttribute('aria-pressed', String(saved.has(path)));
+      button.setAttribute('aria-pressed', String(saved.has(savedKey(path))));
     });
-    dialog.querySelector('p').textContent = (saved.size ? '' : 'Tap a heart to save a rental. ') +
+    dialog.querySelector('p').textContent = es
+      ? (saved.size ? '' : 'Toca el corazón para guardar un alquiler. ') +
+        (persistent ? 'Se guarda en este navegador.' : 'Solo disponible mientras estés en esta página.')
+      : (saved.size ? '' : 'Tap a heart to save a rental. ') +
       (persistent ? 'Saved on this browser.' : 'Available only until you leave this page.');
     const list = dialog.querySelector('ul');
     list.replaceChildren();
     for (const [path, name] of saved) {
       const item = document.createElement('li');
       const link = document.createElement('a');
-      link.href = path;
+      link.href = es ? path.replace('/rentals/', '/es/alquiler/') : path;
       link.textContent = name;
       const remove = document.createElement('button');
-      remove.textContent = 'Remove';
+      remove.textContent = es ? 'Quitar' : 'Remove';
       remove.onclick = () => toggle(path, name);
       item.append(link, remove);
       list.append(item);
@@ -103,7 +109,7 @@
     const link = media.querySelector('a');
     const save = media.querySelector('.save');
     save.hidden = false;
-    save.onclick = () => toggle(link.pathname, link.getAttribute('aria-label'));
+    save.onclick = () => toggle(savedKey(link.pathname), link.getAttribute('aria-label'));
     const photos = JSON.parse(media.dataset.photos);
     if (!photos.length) return;
     const image = link.querySelector('img') || new Image();

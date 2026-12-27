@@ -3,36 +3,46 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/bridge.php';
 require_once __DIR__ . '/includes/inbox.php';
 require_once __DIR__ . '/includes/view.php';
-owner_session();
+
+$es = spanish_request();
+$homeUrl = $es ? '/es' : '/';
+owner_session(tr('Session expired. Reload the form and try again.'));
 $path = rtrim(explode('?', $_SERVER['REQUEST_URI'])[0], '/');
 if ($path === '/inquire.php') {
     header('Location: /inquire', true, 301);
     exit;
 }
-$report = str_starts_with($path, '/report/');
+$report = str_starts_with($path, report_prefix($es) . '/');
 $listing = null;
-if ($path !== '/inquire') {
+$prefill = '';
+$error = '';
+$unavailable = false;
+$switchUrl = inquiry_url(!$es);
+if ($path !== inquiry_url($es)) {
     try {
         $listing = $report ? (owner_rows($_GET['owner'])[0] ?? null) : fetch_listing_detail($bridge_dataset, $bridge_server_token, $_GET);
+        if (!$listing) {
+            http_response_code(404);
+            $error = tr('Rental unavailable.');
+        } else {
+            $switchUrl = $report ? report_prefix(!$es) . '/' . $listing['query']['owner'] : inquiry_url(!$es, $listing);
+        }
     } catch (Throwable $e) {
         http_response_code(503);
-        exit('Please try again later.');
+        $error = tr('Please try again later.');
     }
-    if (!$listing) {
-        http_response_code(404);
-        exit('Rental unavailable.');
-    }
-}
-$prefill = '';
-if ($path === '/inquire' && isset($_GET['community'])) {
+    $unavailable = !$listing;
+} elseif (isset($_GET['community'])) {
     require_once __DIR__ . '/includes/communities.php';
     if (in_array($_GET['community'], array_column($doralCommunities, 'name'), true)) {
-        $prefill = 'Please check availability at ' . $_GET['community'] . '. My budget and move date are ';
+        $switchUrl .= '?community=' . rawurlencode($_GET['community']);
+        $prefill = sprintf($es
+            ? 'Quisiera saber qué hay disponible en %s. Mi presupuesto y fecha de mudanza son '
+            : 'Please check availability at %s. My budget and move date are ', $_GET['community']);
     }
 }
-$title = $report ? 'Report this rental' : ($listing ? 'Request a tour' : 'Request a rental shortlist');
-$error = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$title = $report ? tr('Report this rental') : ($path === inquiry_url($es) ? tr('Request a rental shortlist') : tr('Request a tour'));
+if (!$unavailable && $_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         save_inquiry($listing, $report);
         $_SESSION['sent'] = $path;
@@ -40,39 +50,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: ' . $path, true, 303);
         exit;
     } catch (InvalidArgumentException $e) {
-        $error = $e->getMessage();
+        $error = tr($e->getMessage());
     } catch (Throwable $e) {
         http_response_code(503);
-        $error = 'Unable to send. Please try again.';
+        $error = tr('Unable to send. Please try again.');
     }
 }
+$sent = ($_SESSION['sent'] ?? '') === $path;
+if ($sent) unset($_SESSION['sent']);
 ?>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,follow"><title><?= $title ?> | Doral Rents</title>
-<link rel="stylesheet" href="<?= h(asset_url('/styles.css')) ?>">
-<?php if (!$report): ?><script src="<?= h(asset_url('/assets/contact.js')) ?>" defer></script><?php endif; ?>
+<!doctype html>
+<html lang="<?= $es ? 'es' : 'en' ?>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title><?= h($title) ?> | Doral Rents</title>
+  <link rel="stylesheet" href="<?= h(asset_url('/styles.css')) ?>">
+  <?php if (!$report): ?><script src="<?= h(asset_url('/assets/contact.js')) ?>" defer></script><?php endif; ?>
 </head>
-<body><main class="owner-form">
-<a href="/"><img class="brand-logo" src="/assets/images/doralrents-logo.webp" alt="Doral Rents"></a>
-<h1><?= $title ?></h1>
-<?php if ($listing): ?><a class="text-link" href="<?= h(listing_url($listing)) ?>"><?= h($listing['address']) ?></a><?php endif; ?>
-<?php if (($_SESSION['sent'] ?? '') === $path): unset($_SESSION['sent']); ?>
-<p role="status" <?= !$report ? 'data-lead-saved' : '' ?>><?= $report ? 'Thank you. Our team received the report.' : 'Your request is in our inbox. A Doral Rents agent will follow up.' ?></p>
-<?php else: ?>
-<?php if ($error): ?><p class="alert"><?= h($error) ?></p><?php endif; ?>
-<form class="search-panel" method="post">
-<?php csrf(); ?><input type="text" name="website" hidden autocomplete="off">
-<?php if (!$report): ?>
-<label>Your name<input name="name" autocomplete="name" required maxlength="100" value="<?= h($_POST['name'] ?? '') ?>"></label>
-<span>Enter a phone number or email for a reply from Doral Rents.</span>
-<div class="owner-fields">
-<label>Phone<input type="tel" name="phone" autocomplete="tel" maxlength="25" value="<?= h($_POST['phone'] ?? '') ?>"></label>
-<label>Email<input type="email" name="email" autocomplete="email" maxlength="254" value="<?= h($_POST['email'] ?? '') ?>"></label>
-</div>
-<?php endif; ?>
-<label><?= $report ? 'What should we investigate?' : ($listing ? 'Preferred tour times and questions' : 'Budget, bedrooms and move-in date') ?>
-<textarea rows="5" maxlength="2000" name="message" <?= $report ? 'required' : '' ?>><?= h($_POST['message'] ?? $prefill) ?></textarea></label>
-<button><?= $report ? 'Send report' : 'Send request' ?></button>
-</form>
-<?php endif; ?>
-<a href="/" class="text-link">Back to Doral rentals</a></main></body></html>
+<body>
+<main class="owner-form">
+  <div class="inquiry-header">
+    <a href="<?= $homeUrl ?>"><img class="brand-logo" src="/assets/images/doralrents-logo.webp" alt="Doral Rents"></a>
+    <?php if (!$unavailable && !$sent): ?>
+      <a class="locale-switch" lang="<?= $es ? 'en' : 'es' ?>" href="<?= h($switchUrl) ?>"><?= $es ? 'English' : 'Español' ?></a>
+    <?php endif; ?>
+  </div>
+  <h1><?= h($title) ?></h1>
+  <?php if ($listing): ?><a class="text-link" href="<?= h(listing_url($listing, $es)) ?>"><?= h($listing['address']) ?></a><?php endif; ?>
+  <?php if ($error): ?><p role="alert" class="alert"><?= h($error) ?></p><?php endif; ?>
+  <?php if ($sent): ?>
+    <p role="status" <?= !$report ? 'data-lead-saved' : '' ?>><?= h($report ? tr('Thank you. Our team received the report.') : tr('Your request is in our inbox. A Doral Rents agent will follow up.')) ?></p>
+  <?php elseif (!$unavailable): ?>
+    <form class="search-panel" method="post">
+      <?php csrf(); ?><input type="text" name="website" hidden autocomplete="off">
+      <?php if (!$report): ?>
+        <label><?= h(tr('Your name')) ?><input name="name" autocomplete="name" required maxlength="100" value="<?= h($_POST['name'] ?? '') ?>"></label>
+        <span><?= h(tr('Enter a phone number or email for a reply from Doral Rents.')) ?></span>
+        <div class="owner-fields">
+          <label><?= h(tr('Phone')) ?><input type="tel" name="phone" autocomplete="tel" maxlength="25" value="<?= h($_POST['phone'] ?? '') ?>"></label>
+          <label><?= h(tr('Email')) ?><input type="email" name="email" autocomplete="email" maxlength="254" value="<?= h($_POST['email'] ?? '') ?>"></label>
+        </div>
+      <?php endif; ?>
+      <label><?= h($report ? tr('What should we investigate?') : ($listing ? tr('Preferred tour times and questions') : tr('Budget, bedrooms and move-in date'))) ?>
+        <textarea rows="5" maxlength="2000" name="message" <?= $report ? 'required' : '' ?>><?= h($_POST['message'] ?? $prefill) ?></textarea>
+      </label>
+      <button><?= h($report ? tr('Send report') : tr('Send request')) ?></button>
+    </form>
+  <?php endif; ?>
+  <a href="<?= $homeUrl ?>" class="text-link"><?= h(tr('Back to Doral rentals')) ?></a>
+</main>
+</body>
+</html>

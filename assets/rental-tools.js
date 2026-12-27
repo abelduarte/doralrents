@@ -1,4 +1,5 @@
 (() => {
+  const es = document.documentElement.lang === 'es';
   const dollars = (amount, digits = 0) => amount.toLocaleString('en-US', {
     style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits
   });
@@ -8,15 +9,17 @@
     const total = costs.querySelector('output');
     const calculate = () => {
       if (!start.valueAsDate || !rent.value || ![rent, start, deposit, fees].every(field => field.validity.valid)) {
-        total.textContent = 'Enter a date and nonnegative dollar amounts.';
+        total.textContent = es ? 'Ingresa una fecha e importes de cero o más.' : 'Enter a date and nonnegative dollar amounts.';
         return;
       }
       const date = start.valueAsDate;
       const days = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
       const remaining = days - date.getUTCDate() + 1;
       const partial = Math.round(Number(rent.value) * 100 * remaining / days) / 100;
-      total.textContent = remaining + ' of ' + days + ' days · ' + dollars(partial, 2) +
-        ' rent · ' + dollars(partial + Number(deposit.value) + Number(fees.value), 2) + ' estimated total';
+      const amount = dollars(partial + Number(deposit.value) + Number(fees.value), 2);
+      total.textContent = es ? `${remaining} de ${days} días · ${dollars(partial, 2)} de renta · ${amount} en total (estimado)`
+        : remaining + ' of ' + days + ' days · ' + dollars(partial, 2) +
+        ' rent · ' + amount + ' estimated total';
     };
     costs.addEventListener('input', calculate);
     calculate();
@@ -52,7 +55,9 @@
     });
     const prices = matches.map(c => Number(c.dataset.price)).sort((a, b) => a - b);
     const n = prices.length;
-    bar.querySelector('output').textContent = n ? n + ' of ' + cards.length + ' shown · ' +
+    bar.querySelector('output').textContent = es
+      ? (n ? `${n} de ${cards.length} · ${dollars(prices[0])} a ${dollars(prices[n - 1])}` : 'Sin resultados. Prueba quitar los filtros.')
+      : n ? n + ' of ' + cards.length + ' shown · ' +
       dollars(prices[0]) + ' to ' + dollars(prices[n - 1]) : 'No matches in this sample. Try resetting the filters.';
     for (const cell of document.querySelectorAll('[data-stat]')) {
       const rows = matches.filter(c => c.dataset.area === cell.dataset.area);

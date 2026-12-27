@@ -219,7 +219,7 @@ function csrf(): void
     echo '<input type="hidden" name="csrf" value="' . $_SESSION['csrf'] . '">';
 }
 
-function owner_session(): void
+function owner_session(string $expired = 'Session expired or upload too large. Reload the form and use a photo under 2 MB.'): void
 {
     header('Cache-Control: private, no-store');
     header("Content-Security-Policy: frame-ancestors 'none'; form-action 'self'; default-src 'self'; img-src 'self' blob:");
@@ -229,6 +229,6 @@ function owner_session(): void
     $_SESSION['csrf'] ??= bin2hex(random_bytes(24));
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && !hash_equals($_SESSION['csrf'], (string) ($_POST['csrf'] ?? ''))) {
         http_response_code(403);
-        exit('Session expired or upload too large. Reload the form and use a photo under 2 MB.');
+        exit($expired);
     }
 }

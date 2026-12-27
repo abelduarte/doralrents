@@ -1,14 +1,14 @@
 <?php
 $byBeds = [];
-foreach ($listings as $home) {
-    if (!empty($home['price'])) $byBeds[$home['bedrooms'] ?? '—'][] = $home;
+foreach ($listings as $unit) {
+    if (!empty($unit['price'])) $byBeds[$unit['bedrooms'] ?? '—'][] = $unit;
 }
 ksort($byBeds, SORT_NATURAL);
 ?>
 <div class="rent-table">
-  <h3>Monthly asking rents by bedroom count</h3>
+  <h3><?= h(tr('Monthly asking rents by bedroom count')) ?></h3>
   <table>
-    <thead><tr><th scope="col">Beds</th><th scope="col">Homes</th><th scope="col">Median</th><th scope="col">Garage</th><th scope="col">Pool</th></tr></thead>
+    <thead><tr><th scope="col"><?= h(tr('Beds')) ?></th><th scope="col"><?= h(tr('Homes')) ?></th><th scope="col"><?= h(tr('Median')) ?></th><th scope="col"><?= h(tr('Garage')) ?></th><th scope="col"><?= h(tr('Pool')) ?></th></tr></thead>
     <tbody>
       <?php foreach ($byBeds as $beds => $homes): ?>
       <tr>
@@ -19,5 +19,5 @@ ksort($byBeds, SORT_NATURAL);
       <?php endforeach; ?>
     </tbody>
   </table>
-  <p>Based on the full sample below before filters. Garage and pool counts include only homes that mention those features. Confirm access and fees with each listing.</p>
+  <p><?= h(tr('Based on the full sample below before filters. Garage and pool counts include only homes that mention those features. Confirm access and fees with each listing.')) ?></p>
 </div>

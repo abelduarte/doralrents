@@ -1,6 +1,7 @@
 (() => {
   const gallery = document.querySelector('.gallery');
   if (!gallery) return;
+  const es = document.documentElement.lang === 'es';
   const modal = gallery.querySelector('dialog');
   const photos = JSON.parse(modal.dataset.photos);
   const links = [...gallery.querySelectorAll('[data-photo]')];
@@ -16,7 +17,7 @@
 
   function show(index) {
     current = wrap(index);
-    const label = 'Photo ' + (current+1) + ' of ' + photos.length;
+    const label = es ? `Foto ${current+1} de ${photos.length}` : `Photo ${current+1} of ${photos.length}`;
     counter.textContent = label;
     image.alt = label;
     image.hidden = missing.hidden = true;
@@ -34,7 +35,7 @@
       photos.forEach((src, i) => {
         const button = document.createElement('button');
         button.type = 'button';
-        button.setAttribute('aria-label', 'Show photo ' + (i + 1));
+        button.setAttribute('aria-label', (es ? 'Mostrar foto ' : 'Show photo ') + (i + 1));
         const thumb = new Image();
         thumb.loading = 'lazy';
         thumb.alt = '';
@@ -88,9 +89,9 @@
       const index = wrap(Number(main.dataset.photo) + direction);
       main.dataset.photo = index;
       main.href = main.querySelector('img').src = photos[index];
-      main.setAttribute('aria-label', 'Open photo ' + (index + 1) + ' of ' + photos.length);
-      main.querySelector('img').alt = 'Rental photo ' + (index + 1);
-      viewAll.textContent = (index + 1) + ' / ' + photos.length + ' · View all';
+      main.setAttribute('aria-label', es ? `Abrir foto ${index+1} de ${photos.length}` : `Open photo ${index+1} of ${photos.length}`);
+      main.querySelector('img').alt = (es ? 'Foto de la vivienda ' : 'Rental photo ') + (index + 1);
+      viewAll.textContent = (index + 1) + ' / ' + photos.length + (es ? ' · Ver todas' : ' · View all');
     });
   }
 })();

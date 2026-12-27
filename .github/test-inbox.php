@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/../includes/inbox.php';
 require __DIR__ . '/../includes/bridge.php';
-require __DIR__ . '/../includes/routes.php';
+require_once __DIR__ . '/../includes/routes.php';
 
 function verify($test) {
     if (!$test) throw new RuntimeException('Inbox test failed');
@@ -25,6 +25,31 @@ verify(rental_route(listing_url($home)) === ['owner'=>$id]);
 $mls = ['address'=>'111 NW St # 3','query'=>['listingId'=>'A1234']];
 verify(listing_url($mls) === '/rentals/111-nw-st-3/mls-A1234');
 verify(rental_route(listing_url($mls)) === $mls['query']);
+verify(listing_url($mls, true) === '/es/alquiler/111-nw-st-3/mls-A1234');
+verify(inquiry_url(true, $mls) === '/es/consulta/alquiler/111-nw-st-3/mls-A1234');
+foreach ([true, false] as $es) {
+    foreach ([$mls, $home, ['query'=>['idnum'=>'42']], ['query'=>['id'=>'unit-3']]] as $fixture) {
+        $_SERVER['REQUEST_URI'] = listing_url($fixture, $es);
+        verify(spanish_request() === $es);
+        verify(basename(dispatch_site_route()) === 'listing.php' && $_GET === $fixture['query']);
+        $_SERVER['REQUEST_URI'] = inquiry_url($es, $fixture);
+        if (isset($fixture['query']['owner'])) {
+            verify(dispatch_site_route() === null);
+        } else {
+            verify(basename(dispatch_site_route()) === 'inquire.php' && $_GET === $fixture['query']);
+        }
+    }
+    $_SERVER['REQUEST_URI'] = report_prefix($es).'/'.$id;
+    verify(basename(dispatch_site_route()) === 'inquire.php' && $_GET === ['owner'=>$id]);
+    $_SERVER['REQUEST_URI'] = inquiry_url($es).'?community=Landmark';
+    verify(basename(dispatch_site_route()) === 'inquire.php');
+}
+foreach (['/es/admin', '/es/consulta/rentals/home/mls-123', '/inquire/alquiler/home/mls-123'] as $invalid) {
+    $_SERVER['REQUEST_URI'] = $invalid;
+    verify(dispatch_site_route() === null);
+}
+unset($_SERVER['REQUEST_URI']);
+$_GET = [];
 $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 $_POST = ['id'=>$id, 'message'=>'Check this rental'];
 verify(!$home['reviewed'] && !owner_search_ready($home));

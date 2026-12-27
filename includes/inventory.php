@@ -4,7 +4,7 @@ function rental_filters(array $page, array $input): array
 {
     $settings = $page['query'];
     $filters = $settings + array_fill_keys(['kind', 'beds', 'baths', 'community', 'min_price', 'max_price'], '');
-    if ($page['path'] === '/') {
+    if (!empty($page['search_form'])) {
         foreach (array_keys($filters) as $key) {
             if (isset($input[$key]) && is_string($input[$key])) {
                 $filters[$key] = trim($input[$key]);

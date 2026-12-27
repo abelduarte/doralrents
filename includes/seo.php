@@ -12,6 +12,7 @@ $landingRedirects = [
 $landingPages = [
     '' => [
         'path' => '/',
+        'search_form' => true,
         'title' => 'Doral Rentals | Apartments, Condos & Townhomes for Rent',
         'h1' => 'Find your next home in Doral.',
         'description' => 'See Doral apartments, condos, townhomes, and luxury rentals with local guidance before you tour.',
@@ -466,6 +467,20 @@ $landingPages = array_merge($landingPages, $communityLandingPages);
 require __DIR__ . '/guides.php';
 require __DIR__ . '/rental-searches.php';
 require __DIR__ . '/search-guides.php';
+require_once __DIR__ . '/spanish.php';
+
+// Use stable logical keys for navigation and area comparisons in either language.
+$spanishPages = spanish_landing_pages($landingPages);
+$allLandingPages = [];
+foreach ($landingPages as $key => $english) {
+    $paths = ['en'=>$english['path'], 'es'=>$spanishPages[$key]['path']];
+    foreach ($paths as $language=>$path) {
+        $route = ltrim($path, '/');
+        if (isset($allLandingPages[$route])) throw new LogicException("Duplicate route: $path");
+        $allLandingPages[$route] = ['key'=>$key, 'alternates'=>$paths, 'lang'=>$language]
+            + ($language === 'es' ? $spanishPages[$key] : $english);
+    }
+}
 
 function landing_request_path(): string
 {
@@ -477,6 +492,14 @@ function current_landing_page(array $landingPages): array
     $path = landing_request_path();
     if (!isset($landingPages[$path])) {
         http_response_code(404);
+        if (str_starts_with($path, 'es/') && isset($landingPages['es'])) {
+            return array_merge($landingPages['es'], [
+                'title'=>'Página no encontrada | Doral Rents',
+                'h1'=>'No encontramos esta página',
+                'description'=>'Busca alquileres disponibles en Doral por precio, comunidad y habitaciones.',
+                'not_found'=>true,
+            ]);
+        }
         return array_merge($landingPages[''], [
             'title' => 'Doral Rental Page Not Found | Doral Rents',
             'h1' => 'Doral rental page not found',
@@ -539,6 +562,7 @@ function landing_page_schema(array $pageData): array
             ],
             [
                 '@type' => 'WebPage',
+                'inLanguage' => $pageData['lang'] ?? 'en',
                 '@id' => $url . '#webpage',
                 'url' => $url,
                 'name' => $pageData['title'],
@@ -557,13 +581,13 @@ function landing_page_schema(array $pageData): array
                 [
                     '@type' => 'ListItem',
                     'position' => 1,
-                    'name' => 'Doral rentals',
-                    'item' => 'https://' . $site_domain . '/',
+                    'name' => ($pageData['lang'] ?? 'en') === 'es' ? 'Alquileres en Doral' : 'Doral rentals',
+                    'item' => canonical_url(($pageData['lang'] ?? 'en') === 'es' ? '/es' : '/'),
                 ],
                 [
                     '@type' => 'ListItem',
                     'position' => 2,
-                    'name' => $pageData['community']['name'] . ' rentals',
+                    'name' => $pageData['h1'],
                     'item' => $url,
                 ],
             ],

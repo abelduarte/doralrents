@@ -1,32 +1,6 @@
 <?php
 require_once __DIR__ . '/broker-cache.php';
-
-function listing_token(array $listing): string
-{
-    foreach (['id', 'ListingKey', 'ListingId', 'ListingKeyNumeric'] as $key) {
-        if (!empty($listing[$key])) {
-            return (string) $listing[$key];
-        }
-    }
-    return '';
-}
-
-function listing_url(array $listing): string
-{
-    $params = $listing['query'] ?? [];
-    $address = strtolower($listing['address'] ?? '');
-    $slug = trim(substr(preg_replace('/[^a-z0-9]+/', '-', $address), 0, 110), '-') ?: 'doral';
-    if (isset($params['owner'])) {
-        $token = 'owner-' . $params['owner'];
-    } elseif (!empty($params['listingId'])) {
-        $token = 'mls-' . $params['listingId'];
-    } elseif (!empty($params['idnum'])) {
-        $token = 'number-' . $params['idnum'];
-    } else {
-        $token = 'id-' . ($params['key'] ?? $params['id'] ?? listing_token($listing));
-    }
-    return '/rentals/' . $slug . '/' . rawurlencode($token);
-}
+require_once __DIR__ . '/routes.php';
 
 function listing_photo(array $listing, string $browserToken): ?string
 {

@@ -552,3 +552,13 @@ footer {
   .rental-search select:hover, .rent-range input:hover, .bed-options label:hover span { border-color: var(--green); }
   .rental-search button:hover { background: var(--coral-dark); }
 }
+
+/* Property and inquiry navigation */
+.locale-switch { margin-left:auto; color:var(--green); font-weight:700; text-decoration:underline; text-underline-offset:3px; padding-block:12px }
+.inquiry-header { display:flex; align-items:center; gap:12px; margin-bottom:1.5rem }
+.inquiry-header .brand-logo { width:min(55vw,250px) }
+.original-remarks { margin:16px 0; overflow-wrap:anywhere }
+.original-remarks summary { cursor:pointer; font-weight:650; color:var(--green) }
+@media (max-width:400px) {
+  .site-header:has(.locale-switch) .brand-logo { width:52vw }
+}

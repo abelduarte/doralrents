@@ -12,7 +12,7 @@ $xml->startDocument('1.0', 'UTF-8');
 $xml->startElement('urlset');
 $xml->writeAttribute('xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
 
-foreach ($landingPages as $page) {
+foreach ($allLandingPages as $page) {
     if (!empty($page['not_found'])) {
         continue;
     }

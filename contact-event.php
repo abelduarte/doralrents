@@ -8,10 +8,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_ORIGIN'] ?? '') !==
     exit;
 }
 
-$paths = array_column($landingPages, 'path');
+$paths = array_column($allLandingPages, 'path');
 $paths[] = '/listing.php';
-$paths[] = '/rentals';
-$paths[] = '/inquire';
+require_once __DIR__ . '/includes/routes.php';
+foreach ([false, true] as $es) {
+    $paths[] = rental_prefix($es);
+    $paths[] = inquiry_url($es);
+}
 $event = ['date' => gmdate('Y-m-d')];
 foreach (['method' => ['call', 'text', 'inquiry_open', 'lead'], 'source' => ['google_referral', 'other'], 'landing' => $paths, 'page' => $paths] as $key => $allowed) {
     if (!in_array($_POST[$key] ?? null, $allowed, true)) {

@@ -1,8 +1,8 @@
 // Record contact intent and successful inquiries. Never send a phone number, listing ID or full referrer.
 (() => {
   let source = 'other';
-  const page = location.pathname.startsWith('/rentals/') ? '/rentals'
-    : location.pathname.startsWith('/inquire/') ? '/inquire' : location.pathname;
+  const groups = ['/rentals', '/inquire', '/es/alquiler', '/es/consulta'];
+  const page = groups.find(prefix => location.pathname.startsWith(prefix + '/')) || location.pathname;
   let landing = page;
   try {
     const referrer = document.referrer && new URL(document.referrer);
@@ -31,7 +31,7 @@
   }
   if (document.querySelector('[data-lead-saved]')) record('lead');
   document.addEventListener('click', event => {
-    const link = event.target.closest('a[href^="tel:"], a[href^="sms:"], a[href^="/inquire"]');
+    const link = event.target.closest('a[href^="tel:"], a[href^="sms:"], a[href^="/inquire"], a[href^="/es/consulta"]');
     if (!link || link.hasAttribute('data-owner') || !event.isTrusted) return;
     record(link.protocol === 'tel:' ? 'call' : link.protocol === 'sms:' ? 'text' : 'inquiry_open');
   });

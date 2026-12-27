@@ -3,8 +3,11 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/bridge.php';
 
 require_once __DIR__ . '/includes/view.php';
+require_once __DIR__ . '/includes/inventory.php';
 
 require_once __DIR__ . '/includes/owners.php';
+$es = spanish_request();
+$homeUrl = $es ? '/es' : '/';
 $owner = array_key_exists('owner', $_GET);
 header($owner ? 'Cache-Control: private, no-store' : 'Cache-Control: no-cache');
 if (!$owner) require __DIR__ . '/includes/compress.php';
@@ -13,35 +16,39 @@ $listing = null;
 try {
     $listing = $owner ? (owner_rows((string) $_GET['owner'])[0] ?? null) : fetch_listing_detail($bridge_dataset, $bridge_server_token, $_GET);
     if (!$listing) {
-        $error = 'This home may no longer be available.';
+        $error = tr('This home may no longer be available.');
     }
 } catch (Throwable $e) {
-    $error = 'This home may no longer be available.';
+    $error = tr('This home may no longer be available.');
 }
 
 if (!$listing) {
     http_response_code(404);
-} elseif (explode('?', $_SERVER['REQUEST_URI'], 2)[0] !== listing_url($listing)) {
-    header('Location: ' . listing_url($listing), true, 301);
+} elseif (explode('?', $_SERVER['REQUEST_URI'], 2)[0] !== listing_url($listing, $es)) {
+    header('Location: ' . listing_url($listing, $es), true, 301);
     exit;
 }
 if ($owner && $listing) {
     $phone_href = 'tel:' . $listing['ownerPhone'];
     $sms_href = 'sms:' . $listing['ownerPhone'];
 }
-$address = $listing ? ($listing['address'] ?? 'Doral rental') : 'Doral rental';
+$address = $listing['address'] ?? tr('Doral rental');
 $photo = $listing ? listing_photo($listing, $bridge_browser_token) : null;
 $indexable = $owner && !empty($listing['reviewed']) && owner_search_ready($listing);
-$title = $address . ($indexable ? ' | For Rent by Owner' : ' | Doral Rental');
-$description = 'See this Doral rental and call for help scheduling a tour.';
+$title = $address . ($es
+    ? ($indexable ? ' | Alquiler por dueño en Doral' : ' | Alquiler en Doral')
+    : ($indexable ? ' | For Rent by Owner' : ' | Doral Rental'));
+$description = tr('See this Doral rental and call for help scheduling a tour.');
 if ($indexable) {
-    $url = 'https://' . $site_domain . listing_url($listing);
-    $description = sprintf('%s at %s for %s per month. %d beds, %s baths. See photos and contact the owner directly.',
-        $listing['propertySubType'], $address, money($listing['price']), $listing['bedrooms'], $listing['bathrooms']);
+    $url = 'https://' . $site_domain . listing_url($listing, $es);
+    $description = sprintf($es
+        ? '%s en %s por %s al mes. Habitaciones: %d. Baños: %s. Mira las fotos y contacta al dueño directamente.'
+        : '%s at %s for %s per month. %d beds, %s baths. See photos and contact the owner directly.',
+        tr($listing['propertySubType']), $address, money($listing['price']), $listing['bedrooms'], $listing['bathrooms']);
 }
 ?>
 <!doctype html>
-<html lang="en">
+<html lang="<?= $es ? 'es' : 'en' ?>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -49,8 +56,11 @@ if ($indexable) {
   <meta name="description" content="<?= h($description) ?>">
   <?php if ($indexable): ?>
   <link rel="canonical" href="<?= h($url) ?>">
+  <?php foreach (['en'=>false, 'es'=>true, 'x-default'=>false] as $lang=>$spanish): ?>
+  <link rel="alternate" hreflang="<?= $lang ?>" href="<?= h('https://' . $site_domain . listing_url($listing, $spanish)) ?>">
+  <?php endforeach; ?>
   <script type="application/ld+json"><?= json_encode([
-      '@context'=>'https://schema.org', '@type'=>'RealEstateListing', 'url'=>$url,
+      '@context'=>'https://schema.org', '@type'=>'RealEstateListing', 'url'=>$url, 'inLanguage'=>$es ? 'es' : 'en',
       'name'=>$title, 'description'=>$description, 'image'=>'https://' . $site_domain . $photo,
       'offers'=>['@type'=>'Offer', 'price'=>$listing['price'], 'priceCurrency'=>'USD',
           'validThrough'=>gmdate('c', $listing['expires']), 'businessFunction'=>'http://purl.org/goodrelations/v1#LeaseOut'],
@@ -76,43 +86,64 @@ if ($indexable) {
     <symbol id="area" viewBox="0 0 24 24"><path d="M10 3H3v18h18v-7M14 3h3M20 3h1v2M21 8v3M8 3v5H3"/></symbol>
   </svg>
   <header class="site-header">
-    <a class="brand" href="/" aria-label="Doral Rents home">
+    <a class="brand" href="<?= $homeUrl ?>" aria-label="<?= h(tr('Doral Rents home')) ?>">
       <img class="brand-logo" src="/assets/images/doralrents-logo.webp" alt="DoralRents.com">
     </a>
-    <?php if (!$owner || $listing): ?><a class="header-call" href="<?php echo h($phone_href); ?>"><svg aria-hidden="true"><use href="#call"/></svg><?= $owner ? 'Call owner' : 'Call now' ?></a><?php endif; ?>
+    <?php if ($listing): ?>
+    <a class="locale-switch" lang="<?= $es ? 'en' : 'es' ?>" href="<?= h(listing_url($listing, !$es)) ?>"><?= $es ? 'English' : 'Español' ?></a>
+    <?php endif; ?>
+    <?php if (!$owner || $listing): ?><a class="header-call" href="<?php echo h($phone_href); ?>"><svg aria-hidden="true"><use href="#call"/></svg><?= $owner ? tr('Call owner') : tr('Call now') ?></a><?php endif; ?>
   </header>
   <main class="detail-page">
-    <a class="back-link" href="/">Back to Doral rentals</a>
+    <a class="back-link" href="<?= $homeUrl ?>"><?= h(tr('Back to Doral rentals')) ?></a>
     <?php if ($error): ?>
       <div class="alert"><?php echo h($error); ?></div>
     <?php else: ?>
       <section class="detail-hero">
         <?php require __DIR__ . '/includes/gallery.php'; ?>
         <aside class="detail-summary">
-          <?php if ($owner): ?><strong class="area-label">For rent by owner</strong><p><?= h($listing['propertySubType']) ?> · <?= h($listing['community'] ?: 'Doral') ?></p><?php endif; ?>
+          <?php if ($owner): ?><strong class="area-label"><?= h(tr('For rent by owner')) ?></strong><p><?= h(tr($listing['propertySubType'])) ?> · <?= h(($listing['community'] ?? '') ?: 'Doral') ?></p><?php endif; ?>
           <h1><?php echo h($address); ?></h1>
-          <div class="detail-price"><?php echo h(money($listing['price'] ?? null)); ?>/mo</div>
+          <div class="detail-price"><?php echo h(money($listing['price'] ?? null)); ?><?= h(tr('/mo')) ?></div>
           <div class="listing-meta">
-            <span><svg aria-hidden="true"><use href="#bed"/></svg><?php echo h($listing['bedrooms'] ?? '-'); ?> bd</span>
-            <span><svg aria-hidden="true"><use href="#bath"/></svg><?php echo h($listing['bathrooms'] ?? '-'); ?> ba</span>
-            <?php if (!empty($listing['livingArea'])): ?><span><svg aria-hidden="true"><use href="#area"/></svg><?php echo number_format((float) $listing['livingArea']); ?> sqft</span><?php endif; ?>
+            <span><svg aria-hidden="true"><use href="#bed"/></svg><?php echo h($listing['bedrooms'] ?? '-'); ?> <?= h(tr('bd')) ?></span>
+            <span><svg aria-hidden="true"><use href="#bath"/></svg><?php echo h($listing['bathrooms'] ?? '-'); ?> <?= h(tr('ba')) ?></span>
+            <?php if (!empty($listing['livingArea'])): ?><span><svg aria-hidden="true"><use href="#area"/></svg><?php echo number_format((float) $listing['livingArea']); ?> <?= h(tr('sqft')) ?></span><?php endif; ?>
           </div>
-          <p><?php echo h($listing['remarks'] ?? 'Ask about availability, showing times, application steps, and similar Doral rentals.'); ?></p>
-          <a class="button primary wide" href="<?php echo h($phone_href); ?>"><svg aria-hidden="true"><use href="#call"/></svg><?= $owner ? 'Call owner' : 'Call now' ?></a>
-          <a class="button secondary wide" href="<?php echo h($sms_href); ?>"><svg aria-hidden="true"><use href="#message"/></svg><?= $owner ? 'Text owner' : 'Text your questions' ?></a>
-          <?php if (!$owner): ?>
-            <a class="button secondary wide" href="/inquire<?= h(listing_url($listing)) ?>">Request a tour</a>
+          <?php if ($es && !$owner): ?>
+            <p><?= h(tr($listing['propertySubType'] ?? 'Rental')) ?> · <?= h(($listing['community'] ?? '') ?: 'Doral') ?></p>
+          <?php endif; ?>
+          <?php if ($es): ?>
+            <?php
+              $features = array_map('tr', listing_features($listing));
+              if (in_array('Pool', $listing['amenities'] ?? [], true)) $features[] = tr('Pool');
+              if (in_array('Assigned', $listing['parkingFeatures'] ?? [], true)) $features[] = 'Estacionamiento asignado';
+            ?>
+            <?php if ($features): ?><p><?= h(implode(' · ', $features)) ?></p><?php endif; ?>
+            <?php if (!empty($listing['remarks'])): ?>
+              <details class="original-remarks"><summary>Descripción original del anunciante</summary><p dir="auto"><?= h($listing['remarks']) ?></p></details>
+            <?php endif; ?>
+          <?php endif; ?>
+          <?php if (!$es && !empty($listing['remarks'])): ?>
+            <p><?= h($listing['remarks']) ?></p>
           <?php else: ?>
-            <p><a class="text-link" href="/for-rent-by-owner-doral#owner-checks">Safety tips for renters ↗</a></p>
-            <a class="text-link" href="/report/<?= h($listing['query']['owner']) ?>">Report this rental</a>
+            <p><?= h(tr('Ask about availability, showing times, application steps, and similar Doral rentals.')) ?></p>
+          <?php endif; ?>
+          <a class="button primary wide" href="<?php echo h($phone_href); ?>"><svg aria-hidden="true"><use href="#call"/></svg><?= $owner ? tr('Call owner') : tr('Call now') ?></a>
+          <a class="button secondary wide" href="<?php echo h($sms_href); ?>"><svg aria-hidden="true"><use href="#message"/></svg><?= $owner ? tr('Text owner') : tr('Text your questions') ?></a>
+          <?php if (!$owner): ?>
+            <a class="button secondary wide" href="<?= h(inquiry_url($es, $listing)) ?>"><?= h(tr('Request a tour')) ?></a>
+          <?php else: ?>
+            <p><a class="text-link" href="<?= $es ? '/es/alquileres-por-dueno-en-doral' : '/for-rent-by-owner-doral' ?>#owner-checks"><?= h(tr('Safety tips for renters ↗')) ?></a></p>
+            <a class="text-link" href="<?= report_prefix($es) ?>/<?= h($listing['query']['owner']) ?>"><?= h(tr('Report this rental')) ?></a>
           <?php endif; ?>
         </aside>
       </section>
     <?php endif; ?>
   </main>
   <?php if (!$owner || $listing): ?><div class="mobile-cta">
-    <a href="<?php echo h($phone_href); ?>"><svg aria-hidden="true"><use href="#call"/></svg><?= $owner ? 'Call owner' : 'Call now' ?></a>
-    <a href="<?php echo h($sms_href); ?>"><svg aria-hidden="true"><use href="#message"/></svg><?= $owner ? 'Text owner' : 'Text' ?></a>
+    <a href="<?php echo h($phone_href); ?>"><svg aria-hidden="true"><use href="#call"/></svg><?= $owner ? tr('Call owner') : tr('Call now') ?></a>
+    <a href="<?php echo h($sms_href); ?>"><svg aria-hidden="true"><use href="#message"/></svg><?= $owner ? tr('Text owner') : tr('Text') ?></a>
   </div><?php endif; ?>
 </body>
 </html>

@@ -1,6 +1,7 @@
 <?php
+require_once __DIR__ . '/routes.php';
 function h($value): string { return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE); }
-function money($value): string { return $value ? '$' . number_format((float) $value) : 'Price on request'; }
+function money($value): string { return $value ? '$' . number_format((float) $value) : tr('Price on request'); }
 
 // Pass a root-relative local path. Only changes to this file invalidate its URL.
 function asset_url(string $path): string
@@ -26,4 +27,12 @@ function rental_community_label(string $raw, array $communities): string
         }
     }
     return $best ?: ucwords(strtolower($name));
+}
+
+function tr(string $text): string
+{
+    if (!spanish_request()) return $text;
+    static $translations;
+    $translations ??= require __DIR__ . '/es.php';
+    return $translations[$text] ?? $text;
 }

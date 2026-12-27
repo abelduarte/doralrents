@@ -17,14 +17,36 @@ foreach ($xml->url as $url) {
     $urls[] = (string) $url->loc;
     check(!isset($url->lastmod), 'Unverified modification date');
 }
-check(count($urls) === count($landingPages), 'Sitemap size');
-foreach (['title', 'description', 'path'] as $field) {
-    check(count(array_unique(array_column($landingPages, $field))) === count($urls), "Duplicate $field");
+check(count($urls) === count($allLandingPages), 'Sitemap size');
+check(count($urls) === 2 * count($landingPages), 'Every English page needs a Spanish counterpart');
+$translations = require __DIR__ . '/../includes/es.php';
+foreach (array_merge([__DIR__.'/../index.php', __DIR__.'/../listing.php', __DIR__.'/../inquire.php'], glob(__DIR__.'/../includes/*.php')) as $template) {
+    preg_match_all("~\\btr\\('([^']+)'\\)~", file_get_contents($template), $matches);
+    foreach ($matches[1] as $message) {
+        check(!empty($translations[$message]), "Missing Spanish translation: $message");
+    }
 }
-foreach ($landingPages as $page) {
+foreach (require __DIR__.'/../includes/spanish-guides.php' as $key => $guide) {
+    check(isset($spanishPages[$key]['content_blocks']), "Orphan Spanish guide: $key");
+}
+check(isset($spanishPages['doral-apartments-for-rent']['faqs'][1]), 'Spanish application guidance');
+check(!empty($spanishPages['for-rent-by-owner-doral']['owner_guide']), 'Spanish owner-only results');
+check(!empty($spanishPages['efficiencies-in-doral']['efficiency_url']), 'Spanish efficiency destination');
+foreach (['title', 'description', 'path'] as $field) {
+    check(count(array_unique(array_column($allLandingPages, $field))) === count($urls), "Duplicate $field");
+}
+foreach ($allLandingPages as $page) {
+    $schema = landing_page_schema($page)['@graph'][2];
+    check($schema['inLanguage'] === $page['lang'] && $schema['url'] === canonical_url($page['path']), 'Schema mismatch');
+    foreach (['en', 'es'] as $lang) {
+        $other = $allLandingPages[ltrim($page['alternates'][$lang], '/')];
+        check($other['lang'] === $lang && $other['alternates'] === $page['alternates'], 'Nonreciprocal alternates');
+        check(rental_filters($other, ['beds'=>'2', 'max_price'=>'2500']) === rental_filters($page, ['beds'=>'2', 'max_price'=>'2500']), 'Filter mismatch');
+    }
     check(in_array(canonical_url($page['path']), $urls, true), $page['path']);
     foreach (array_merge($page['related_links'] ?? [], $page['alternatives'] ?? []) as $link) {
         check(in_array(canonical_url($link['path']), $urls, true), $link['path']);
+        check($allLandingPages[ltrim($link['path'], '/')]['lang'] === $page['lang'], 'Cross-language navigation');
     }
     $filters = rental_filters($page, ['beds' => '9', 'kind' => 'home']);
     if (isset($page['query']['beds'])) {
@@ -82,16 +104,21 @@ $areas = area_samples($landingPages, $landingPages[$comparisonSlug]['areas'], fn
 check(array_column($areas['Downtown Doral'], 'id') === ['a'] && array_column($areas['Midtown Doral'], 'id') === ['b'], 'Neighborhood separation');
 echo "Rental guide and comparison checks passed.\n";
 
-$reached = [''=>true];
+$reached = [''=>true, 'es'=>true];
 for ($depth=0; $depth<2; $depth++) {
     foreach (array_keys($reached) as $key) {
-        foreach ($landingPages[$key]['related_links'] ?? [] as $link) {
+        foreach ($allLandingPages[$key]['related_links'] ?? [] as $link) {
             $reached[ltrim($link['path'], '/')] = true;
         }
-        if ($key === 'doral-rental-communities') $reached += $communityLandingPages;
+        if ($allLandingPages[$key]['key'] === 'doral-rental-communities') {
+            $catalog = $allLandingPages[$key]['lang'] === 'es' ? $spanishPages : $landingPages;
+            foreach (array_intersect_key($catalog, $communityLandingPages) as $community) {
+                $reached[ltrim($community['path'], '/')] = true;
+            }
+        }
     }
 }
-check(!array_diff_key($landingPages, $reached), 'Every landing page must be within two clicks of home');
+check(!array_diff_key($allLandingPages, $reached), 'Every landing page must be within two clicks of home');
 
 $batches = [];
 $loader = function ($path, $requests) use (&$batches) {

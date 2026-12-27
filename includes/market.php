@@ -1,23 +1,23 @@
 <?php if (!$idxError && $searchSnapshot['count'] > 0): ?>
   <?php if (!$toolsEnabled): ?>
-  <div class="market-snapshot" aria-label="Current rental search snapshot">
+  <div class="market-snapshot" aria-label="<?= h(tr('Current rental search snapshot')) ?>">
     <div>
-      <span class="snapshot-label">Current search snapshot</span>
-      <strong><?php echo h($searchSnapshot['count']); ?> rentals shown</strong>
+      <span class="snapshot-label"><?= h(tr('Current search snapshot')) ?></span>
+      <strong><?php echo h($searchSnapshot['count']); ?> <?= h($es && $searchSnapshot['count'] === 1 ? 'alquiler en pantalla' : tr('rentals shown')) ?></strong>
     </div>
     <?php if ($searchSnapshot['price_min'] && $searchSnapshot['price_max']): ?>
       <div>
-        <span class="snapshot-label">Displayed rent range</span>
-        <strong><?php echo h(money($searchSnapshot['price_min'])); ?>-<?php echo h(money($searchSnapshot['price_max'])); ?>/mo</strong>
+        <span class="snapshot-label"><?= h(tr('Displayed rent range')) ?></span>
+        <strong><?php echo h(money($searchSnapshot['price_min'])); ?>-<?php echo h(money($searchSnapshot['price_max'])); ?><?= h(tr('/mo')) ?></strong>
       </div>
     <?php endif; ?>
     <div>
-      <span class="snapshot-label">Bedroom mix</span>
+      <span class="snapshot-label"><?= h(tr('Bedroom mix')) ?></span>
       <strong><?php echo h(bed_summary($searchSnapshot['beds'])); ?></strong>
     </div>
     <?php if (!empty($searchSnapshot['communities'])): ?>
       <div>
-        <span class="snapshot-label">Communities appearing here</span>
+        <span class="snapshot-label"><?= h(tr('Communities appearing here')) ?></span>
         <strong><?php echo h(implode(', ', $searchSnapshot['communities'])); ?></strong>
       </div>
     <?php endif; ?>
