@@ -13,7 +13,7 @@ if ($path === '/admin.php') {
     exit;
 }
 $listings = $path === '/admin/listings';
-$staff = ($_SESSION['review'] ?? 0) > time();
+$staff = staff_signed_in();
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
@@ -83,7 +83,8 @@ if ($staff) {
 <button class="button" name="action" value="login">Sign in</button></form>
 <?php else: ?>
 <nav><a <?= !$listings ? 'aria-current="page"' : '' ?> href="/admin">Leads <b><?= $new ?> new</b></a>
-<a <?= $listings ? 'aria-current="page"' : '' ?> href="/admin/listings">Owner listings <b><?= count($reports) ?> reported</b></a></nav>
+<a <?= $listings ? 'aria-current="page"' : '' ?> href="/admin/listings">Owner listings <b><?= count($reports) ?> reported</b></a>
+<a href="/design-system">Design system</a></nav>
 <?php if (isset($_SESSION['staff_notice'])): ?><p role="status"><?= h($_SESSION['staff_notice']) ?></p><?php unset($_SESSION['staff_notice']); endif; ?>
 <h1><?= $listings ? 'Owner listings' : 'Lead inbox' ?></h1>
 <p><?= $listings ? "$live live · " . (count($homes)-$live) . ' hidden · Listings expire 30 days after posting.' : 'Shortlist and tour requests from Doral Rents. Times shown in Miami time.' ?></p>

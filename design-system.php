@@ -1,7 +1,14 @@
 <?php
+require_once __DIR__ . '/includes/owners.php';
+owner_session();
+header('X-Robots-Tag: noindex, nofollow');
+if (!staff_signed_in()) {
+    header('Location: /admin', true, 303);
+    exit;
+}
+
 require_once __DIR__ . '/includes/view.php';
 require_once __DIR__ . '/includes/inventory.php';
-header('X-Robots-Tag: noindex, nofollow');
 $listing = [
     'price'=>2850, 'propertySubType'=>'Condominium', 'bedrooms'=>3, 'bathrooms'=>2,
     'livingArea'=>1450, 'community'=>'Downtown Doral', 'furnished'=>'Furnished',
@@ -28,11 +35,12 @@ $median = $listing['price'];
   <link rel="stylesheet" href="<?= h(asset_url('/assets/select.css')) ?>">
   <link rel="stylesheet" href="<?= h(asset_url('/assets/preview.css')) ?>">
   <script defer src="<?= h(asset_url('/assets/rental-tools.js')) ?>"></script>
+  <script defer src="<?= h(asset_url('/assets/preview.js')) ?>"></script>
 </head>
 <body>
 <?php require __DIR__ . '/includes/icons.php'; ?>
 <?php site_header('/'); ?>
-  <a class="text-link" href="/">Back to rentals</a>
+  <a class="text-link" href="/admin">Back to admin</a>
 </header>
 <main class="catalog">
   <h1>Design system</h1>
@@ -44,12 +52,12 @@ $median = $listing['price'];
     <h2>Foundations</h2>
     <div class="swatches">
       <?php foreach (['green','coral','ink','muted','line','soft','mint','danger'] as $color): ?>
-        <div><span style="background:var(--<?= $color ?>)"></span><code>--<?= $color ?></code></div>
+        <div><span class="swatch-<?= $color ?>"></span><code>--<?= $color ?></code></div>
       <?php endforeach; ?>
     </div>
     <div class="scale" aria-label="Spacing scale">
       <?php foreach ([1,2,3,4,6,8,12,16] as $step): ?>
-        <div><span style="width:var(--space-<?= $step ?>)"></span><?= $step * 4 ?>px</div>
+        <div><span class="space-<?= $step ?>"></span><?= $step * 4 ?>px</div>
       <?php endforeach; ?>
     </div>
     <div class="type-samples">
@@ -108,14 +116,5 @@ $median = $listing['price'];
   </section>
   <?php require __DIR__ . '/includes/costs.php'; ?>
 </main>
-<script>
-  const form = document.querySelector('#sample');
-  const result = form.querySelector('output');
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    result.hidden = false;
-  });
-  form.addEventListener('reset', () => { result.hidden = true; });
-</script>
 </body>
 </html>

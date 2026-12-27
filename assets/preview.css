@@ -27,3 +27,19 @@
 .scale { display:flex; flex-wrap:wrap; gap:24px; margin-top:24px; font-size:13px; color:var(--muted) }
 .scale span { display:block; height:8px; background:var(--green); margin-bottom:6px }
 .samples > * { min-width:0 }
+.swatch-green { background:var(--green) }
+.swatch-coral { background:var(--coral) }
+.swatch-ink { background:var(--ink) }
+.swatch-muted { background:var(--muted) }
+.swatch-line { background:var(--line) }
+.swatch-soft { background:var(--soft) }
+.swatch-mint { background:var(--mint) }
+.swatch-danger { background:var(--danger) }
+.space-1 { width:var(--space-1) }
+.space-2 { width:var(--space-2) }
+.space-3 { width:var(--space-3) }
+.space-4 { width:var(--space-4) }
+.space-6 { width:var(--space-6) }
+.space-8 { width:var(--space-8) }
+.space-12 { width:var(--space-12) }
+.space-16 { width:var(--space-16) }

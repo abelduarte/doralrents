@@ -219,6 +219,11 @@ function csrf(): void
     echo '<input type="hidden" name="csrf" value="' . $_SESSION['csrf'] . '">';
 }
 
+function staff_signed_in(): bool
+{
+    return ($_SESSION['review'] ?? 0) > time();
+}
+
 function owner_session(string $expired = 'Session expired or upload too large. Reload the form and use a photo under 2 MB.'): void
 {
     header('Cache-Control: private, no-store');

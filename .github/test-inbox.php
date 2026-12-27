@@ -7,6 +7,14 @@ function verify($test) {
     if (!$test) throw new RuntimeException('Inbox test failed');
 }
 
+$_SESSION = [];
+verify(!staff_signed_in());
+$_SESSION['review'] = time() - 1;
+verify(!staff_signed_in());
+$_SESSION['review'] = time() + 3600;
+verify(staff_signed_in());
+unset($_SESSION['review']);
+
 $dir = sys_get_temp_dir() . '/rentals-' . bin2hex(random_bytes(8));
 mkdir($dir, 0700);
 putenv('DORAL_OWNER_DIR=' . $dir);
