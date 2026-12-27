@@ -90,27 +90,44 @@
     if (event.key === key) { readSaved(); refresh(); }
   });
 
+  // Native lazy loading can fetch several screens of large MLS photos at once.
+  const covers = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      covers.unobserve(target);
+      if (!target.src) target.src = target.dataset.cover;
+    }
+  }, { rootMargin: '220px 0px' }) : null;
+
   document.querySelectorAll('.card-media').forEach(media => {
     const link = media.querySelector('a');
     const save = media.querySelector('.save');
     save.hidden = false;
     save.onclick = () => toggle(link.pathname, link.getAttribute('aria-label'));
-    const image = media.querySelector('img');
-    if (!image) return;
-    image.onerror = () => { image.hidden = true; };
-    if (image.complete && !image.naturalWidth) image.hidden = true;
     const photos = JSON.parse(media.dataset.photos);
+    if (!photos.length) return;
+    const image = link.querySelector('img') || new Image();
+    const unavailable = link.querySelector('span');
+    image.onerror = () => { image.hidden = true; unavailable.hidden = false; };
+    if (!image.src) {
+      image.alt = link.getAttribute('aria-label');
+      image.dataset.cover = photos[0];
+      link.append(image);
+      if (covers) covers.observe(image);
+      else image.src = photos[0];
+    } else if (image.complete && !image.naturalWidth) image.onerror();
     if (photos.length < 2) return;
     let index = 0;
     const position = media.querySelector('.position');
     function step(direction) {
       index = (index + direction + photos.length) % photos.length;
+      unavailable.hidden = true;
       image.hidden = false;
       image.src = photos[index];
       position.textContent = (index + 1) + ' / ' + photos.length;
     }
     position.hidden = false;
-    step(0);
+    position.textContent = '1 / ' + photos.length;
     media.querySelectorAll('[data-direction]').forEach(button => {
       button.hidden = false;
       button.onclick = () => step(Number(button.dataset.direction));

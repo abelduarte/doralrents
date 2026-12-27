@@ -4,8 +4,12 @@ $photos = array_values(array_unique(array_filter(array_merge([$photo], $listing[
 ?>
 <div class="card-media" data-photos="<?= h(json_encode($photos, JSON_UNESCAPED_SLASHES)) ?>" data-rent="<?= (int) ($listing['price'] ?? 0) ?>">
   <a class="photo-wrap" href="<?= h(listing_url($listing)) ?>" aria-label="<?= h($address) ?>">
-    <span>Photos unavailable</span>
-    <?php if ($photos): ?><img src="<?= h($photos[0]) ?>" alt="<?= h($address) ?>" loading="lazy"><?php endif; ?>
+    <span <?= $photos ? 'hidden' : '' ?>>Photos unavailable</span>
+    <?php if ($photos && !$cardIndex): ?>
+      <img src="<?= h($photos[0]) ?>" alt="<?= h($address) ?>" fetchpriority="high">
+    <?php elseif ($photos): ?>
+      <noscript><img src="<?= h($photos[0]) ?>" alt="<?= h($address) ?>" loading="lazy"></noscript>
+    <?php endif; ?>
   </a>
   <button type="button" class="save" aria-label="Save <?= h($address) ?>" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#heart"/></svg></button>
   <?php if (count($photos) > 1): ?>

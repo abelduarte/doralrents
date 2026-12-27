@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/broker-cache.php';
 
 function listing_token(array $listing): string
 {
@@ -45,6 +46,13 @@ function drg_api_get(string $path, array $params = []): array
     if (!empty($params)) {
         $url .= '?' . http_build_query($params);
     }
+    $key = $drg_api_access_token . "\0" . $url;
+    return broker_cached($key, $path === '/rentals.php' ? 120 : 60,
+        fn() => drg_api_request($url, $drg_api_access_token));
+}
+
+function drg_api_request(string $url, string $drg_api_access_token): array
+{
     $ch = curl_init($url);
     $headers = ['Accept: application/json'];
     if ($drg_api_access_token !== '') {
@@ -53,6 +61,7 @@ function drg_api_get(string $path, array $params = []): array
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 12,
+        CURLOPT_ENCODING => '',
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_HTTPHEADER => $headers,
     ]);
@@ -66,7 +75,7 @@ function drg_api_get(string $path, array $params = []): array
     if (!is_array($decoded)) {
         throw new RuntimeException('Duarte Realty API returned invalid JSON.');
     }
-    if ($status >= 400 || isset($decoded['error'])) {
+    if ($status < 200 || $status >= 300 || isset($decoded['error'])) {
         throw new RuntimeException('Duarte Realty API error (' . $status . '): ' . ($decoded['error'] ?? 'Unexpected API error.'));
     }
     return $decoded;

@@ -59,7 +59,7 @@ $previous = fn($key,$default='') => h(is_string($_POST[$key] ?? null) ? $_POST[$
 </head>
 <body>
 <header>
-  <a href="/"><img src="/assets/images/doralrents-logo.png" alt="Doral Rents"></a>
+  <a href="/"><img src="/assets/images/doralrents-logo.webp" alt="Doral Rents"></a>
   <a href="<?= $remove ? '/list-your-rental' : '/list-your-rental?remove' ?>"><?= $remove ? 'List your rental' : 'Remove a rental' ?></a>
 </header>
 <?php if (isset($_SESSION['notice'])): ?>

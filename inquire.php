@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php if (!$report): ?><script src="<?= h(asset_url('/assets/contact.js')) ?>" defer></script><?php endif; ?>
 </head>
 <body><main class="owner-form">
-<a href="/"><img class="brand-logo" src="/assets/images/doralrents-logo.png" alt="Doral Rents"></a>
+<a href="/"><img class="brand-logo" src="/assets/images/doralrents-logo.webp" alt="Doral Rents"></a>
 <h1><?= $title ?></h1>
 <?php if ($listing): ?><a class="text-link" href="<?= h(listing_url($listing)) ?>"><?= h($listing['address']) ?></a><?php endif; ?>
 <?php if (($_SESSION['sent'] ?? '') === $path): unset($_SESSION['sent']); ?>

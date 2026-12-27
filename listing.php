@@ -7,6 +7,7 @@ require_once __DIR__ . '/includes/view.php';
 require_once __DIR__ . '/includes/owners.php';
 $owner = array_key_exists('owner', $_GET);
 header($owner ? 'Cache-Control: private, no-store' : 'Cache-Control: no-cache');
+if (!$owner) require __DIR__ . '/includes/compress.php';
 $error = null;
 $listing = null;
 try {
@@ -76,7 +77,7 @@ if ($indexable) {
   </svg>
   <header class="site-header">
     <a class="brand" href="/" aria-label="Doral Rents home">
-      <img class="brand-logo" src="/assets/images/doralrents-logo.png" alt="DoralRents.com">
+      <img class="brand-logo" src="/assets/images/doralrents-logo.webp" alt="DoralRents.com">
     </a>
     <?php if (!$owner || $listing): ?><a class="header-call" href="<?php echo h($phone_href); ?>"><svg aria-hidden="true"><use href="#call"/></svg><?= $owner ? 'Call owner' : 'Call now' ?></a><?php endif; ?>
   </header>

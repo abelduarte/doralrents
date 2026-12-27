@@ -16,6 +16,7 @@ if ($redirectPath !== null) {
 }
 
 header('Cache-Control: no-cache');
+require __DIR__ . '/includes/compress.php';
 $pageData = current_landing_page($landingPages);
 $home = $pageData['path'] === '/';
 $canonicalUrl = canonical_url($pageData['path']);
@@ -142,7 +143,7 @@ $searchSnapshot = listing_search_snapshot($listings);
 <body class="<?= $home ? 'home' : 'landing' ?>">
   <header class="site-header">
     <a class="brand" href="/" aria-label="Doral Rents home">
-      <img class="brand-logo" src="/assets/images/doralrents-logo.png" alt="DoralRents.com">
+      <img class="brand-logo" src="/assets/images/doralrents-logo.webp" alt="DoralRents.com">
     </a>
     <nav id="navigation" class="nav-links" aria-label="Main navigation">
       <a href="/doral-apartments-for-rent">Apartments</a>
@@ -337,7 +338,7 @@ $searchSnapshot = listing_search_snapshot($listings);
         <?php endif; ?>
 
         <div class="listing-grid">
-          <?php foreach ($listings as $listing): ?>
+          <?php foreach ($listings as $cardIndex => $listing): ?>
             <?php
               $photo = listing_photo($listing, $bridge_browser_token);
               $address = preg_replace('/\s*#\s*0(?=,|$)/', '', $listing['address'] ?? 'Doral rental');
@@ -462,7 +463,7 @@ $searchSnapshot = listing_search_snapshot($listings);
 
     <?php if (!$ownerOnly): ?>
     <section class="agent-section">
-      <img src="/assets/images/abel.jpg" alt="Local Doral rental agent">
+      <img src="/assets/images/abel-small.webp" loading="lazy" decoding="async" alt="Local Doral rental agent">
       <div>
         <h2>Move faster with a local Doral agent</h2>
         <p>The best rentals can go quickly. Tap once to call or text and get help with availability, pet rules, application steps, and better nearby alternatives.</p>
