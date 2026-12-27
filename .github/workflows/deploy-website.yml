@@ -5,10 +5,18 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      verify_access:
+        description: Check SSH authentication without deploying
+        type: boolean
+        default: false
 
 jobs:
   deploy:
     name: Deploy Website
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     concurrency:
       group: deploy-doralrents
@@ -20,9 +28,11 @@ jobs:
       DRG_API_ACCESS_TOKEN: ${{ secrets.DRG_API_ACCESS_TOKEN }}
     steps:
       - name: Checkout
+        if: ${{ !inputs.verify_access }}
         uses: actions/checkout@v4
 
       - name: Package website assets
+        if: ${{ !inputs.verify_access }}
         run: |
           set -Eeuo pipefail
           python3 <<'PY'
@@ -60,23 +70,64 @@ jobs:
           tar czf "${ARCHIVE_PATH}" --exclude='.git' --exclude='.github' -C "${GITHUB_WORKSPACE}" .
           mv "${ARCHIVE_PATH}" "${GITHUB_WORKSPACE}/${WEBSITE_ARCHIVE}"
 
+      - name: Authorize this deployment run
+        id: access
+        env:
+          HOST: ${{ secrets.WEB_SSH_HOST }}
+          PORT: ${{ secrets.WEB_SSH_PORT || '22' }}
+          REMOTE_USER: ${{ secrets.WEB_SSH_USER }}
+          BOOTSTRAP: ${{ secrets.KRLLR_JOB_AUTH }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dir="$(mktemp -d "$RUNNER_TEMP/ssh.XXXXXXXX")"
+          trap 'rm -rf "$dir"' EXIT
+          mkdir -p ~/.ssh
+          target="$HOST"
+          if [[ "$PORT" != 22 ]]; then target="[$HOST]:$PORT"; fi
+          printf '%s ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKjNS+dEc9AxR7eIRHYjWehdW0wX0X1A9HSef8nRwv26\n' "$target" >> ~/.ssh/known_hosts
+          printf '%s\n' "$BOOTSTRAP" > "$dir/auth"
+          ssh-keygen -q -t ed25519 -N '' -f "$dir/job"
+          public="$(cut -d' ' -f2 "$dir/job.pub")"
+          digest="$(printf '%s' "$public" | base64 -d | sha256sum | cut -d' ' -f1)"
+          proof="$(curl -fsS --retry 2 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=krllr-$digest" | jq -er .value)"
+          echo "::add-mask::$proof"
+          opts=(-p "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes)
+          printf '%s\n%s\n' "$public" "$proof" | ssh "${opts[@]}" -i "$dir/auth" "$REMOTE_USER@$HOST" authorize-job
+          ssh "${opts[@]}" -i "$dir/job" "$REMOTE_USER@$HOST" true
+          while IFS= read -r line; do echo "::add-mask::$line"; done < "$dir/job"
+          { echo 'key<<END_JOB_KEY'; cat "$dir/job"; echo END_JOB_KEY; } >> "$GITHUB_OUTPUT"
+
+      - name: Verify deployment client
+        if: ${{ inputs.verify_access }}
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.WEB_SSH_HOST }}
+          username: ${{ secrets.WEB_SSH_USER }}
+          key: ${{ steps.access.outputs.key }}
+          port: ${{ secrets.WEB_SSH_PORT || '22' }}
+          script: "true"
+
       - name: Upload archive
+        if: ${{ !inputs.verify_access }}
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.WEB_SSH_HOST }}
           username: ${{ secrets.WEB_SSH_USER }}
-          key: ${{ secrets.WEB_SSH_KEY }}
+          key: ${{ steps.access.outputs.key }}
           port: ${{ secrets.WEB_SSH_PORT || '22' }}
           source: ${{ env.WEBSITE_ARCHIVE }}
           target: /tmp
           overwrite: true
 
       - name: Deploy over SSH
+        if: ${{ !inputs.verify_access }}
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.WEB_SSH_HOST }}
           username: ${{ secrets.WEB_SSH_USER }}
-          key: ${{ secrets.WEB_SSH_KEY }}
+          key: ${{ steps.access.outputs.key }}
           port: ${{ secrets.WEB_SSH_PORT || '22' }}
           script_stop: true
           envs: WEBSITE_ARCHIVE,WEBSITE_DEPLOY_PATH
