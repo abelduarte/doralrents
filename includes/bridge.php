@@ -101,7 +101,7 @@ function rental_params(array $filters, int $limit, int $offset): array
 function rental_rows(array|Throwable $response): array
 {
     if ($response instanceof Throwable) throw $response;
-    if (!is_array($response['listings'] ?? null)) {
+    if (!empty($response['error']) || !is_array($response['listings'] ?? null)) {
         throw new RuntimeException('Missing rental results.');
     }
     return $response['listings'];

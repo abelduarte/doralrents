@@ -102,13 +102,16 @@ function rental_sample(array $filters, callable $fetch, int $limit = 12): array
 
 function rent_median(array $rows): ?float
 {
-    $prices = array_filter(array_column($rows, 'price'), 'is_numeric');
-    if (!$prices) {
-        return null;
-    }
-    sort($prices, SORT_NUMERIC);
-    $n = count($prices);
-    return ($prices[intdiv($n - 1, 2)] + $prices[intdiv($n, 2)]) / 2;
+    return number_median(array_values(array_filter(array_column($rows, 'price'),
+        fn($v) => is_numeric($v) && is_finite((float)$v) && $v > 0)));
+}
+
+function number_median(array $values): ?float
+{
+    if (!$values) return null;
+    sort($values, SORT_NUMERIC);
+    $n = count($values);
+    return ($values[intdiv($n - 1, 2)] + $values[intdiv($n, 2)]) / 2;
 }
 
 function area_samples(array $pages, array $keys, callable $fetch, int $limit, ?callable $sample = null): array

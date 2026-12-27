@@ -29,93 +29,44 @@ if ($home) {
     if ($search) $switchUrl .= '?' . http_build_query($search, '', '&', PHP_QUERY_RFC3986) . '#listings';
 }
 $canonicalUrl = canonical_url($pageData['path']);
-require_once __DIR__ . '/includes/inventory.php';
-require_once __DIR__ . '/includes/owners.php';
+require_once __DIR__ . '/includes/view.php';
+require_once __DIR__ . '/includes/seo/history.php';
+require_once __DIR__ . '/includes/seo/metadata.php';
 $efficiencyUrl = $pageData['efficiency_url'] ?? null;
 $filters = rental_filters($pageData, $_GET);
 $focused = !empty($pageData['focused']);
 $ownerGuide = !empty($pageData['owner_guide']);
 $ownerOnly = $ownerGuide || ($home && ($_GET['source'] ?? '') === 'owner');
 $focused = $focused || $ownerGuide;
-$sampleLimit = $focused ? 48 : (!empty($pageData['report']) ? 24 : 12);
-$idxError = false;
-$listings = [];
-$samples = [];
-$areaFilters = array_map(fn($key) => rental_filters($landingPages[$key], []), $pageData['areas'] ?? []);
-$fetch = rental_fetcher($areaFilters, $sampleLimit);
+$sampleLimit = search_limit($pageData);
+$toolsEnabled = $focused || !empty($pageData['report']);
+$checked = market_clock();
 $ownerError = false;
 try {
     $owners = $efficiencyUrl ? [] : owner_rows();
 } catch (Throwable $e) {
     $owners = [];
     $ownerError = true;
-    error_log('Owner feed unavailable: ' . $e->getMessage());
+    error_log('Owner feed unavailable');
 }
-$sample = function ($criteria) use ($fetch, $sampleLimit, $owners, $ownerOnly, &$idxError) {
-    return combined_sample($criteria, $fetch, $sampleLimit, $owners, $ownerOnly, $idxError);
-};
 try {
-    if (!empty($pageData['areas'])) {
-        $samples = area_samples($landingPages, $pageData['areas'], $fetch, $sampleLimit, $sample);
-        foreach ($samples as $area => $rows) {
-            foreach ($rows as $row) {
-                $listings[] = ['areaLabel' => $area] + $row;
-            }
-        }
-    } elseif (!$efficiencyUrl) {
-        $listings = $sample($filters);
-    }
-    $checked = new DateTimeImmutable('now', new DateTimeZone('America/New_York'));
+    $inventory = search_inventory($pageData, $landingPages, $filters, $owners, $ownerOnly);
+    $idxError = $inventory['failed'];
+    $samples = $inventory['areas'];
+    $listings = $inventory['rows'];
 } catch (Throwable $e) {
+    $listings = $samples = [];
     $idxError = true;
+    error_log('Rental search unavailable');
 }
-$median = rent_median($listings);
-$toolsEnabled = $focused || $ownerGuide || !empty($pageData['report']);
-
-require_once __DIR__ . '/includes/view.php';
-function listing_search_snapshot(array $listings): array
-{
-    $prices = [];
-    $beds = [];
-    $communities = [];
-
-    foreach ($listings as $listing) {
-        if (!empty($listing['price'])) {
-            $prices[] = (float) $listing['price'];
-        }
-        if (!empty($listing['bedrooms'])) {
-            $beds[] = (int) $listing['bedrooms'];
-        }
-        if (!empty($listing['community'])) {
-            $community = ucwords(strtolower(trim((string) $listing['community'])));
-            if ($community !== '') {
-                $communities[$community] = ($communities[$community] ?? 0) + 1;
-            }
-        }
-    }
-
-    arsort($communities);
-    $bedValues = array_values(array_unique($beds));
-    sort($bedValues);
-
-    return [
-        'count' => count($listings),
-        'price_min' => empty($prices) ? null : min($prices),
-        'price_max' => empty($prices) ? null : max($prices),
-        'beds' => $bedValues,
-        'communities' => array_slice(array_keys($communities), 0, 3),
-    ];
-}
-
-function bed_summary(array $beds): string
-{
-    if (empty($beds)) {
-        return tr('Mixed bedroom counts');
-    }
-    return implode(', ', array_map(fn ($bed) => $bed . ' ' . tr('bd'), $beds));
-}
-
-$searchSnapshot = listing_search_snapshot($listings);
+$searchSnapshot = asking_statistics($listings);
+$reliable = !$ownerError && !$idxError && $searchSnapshot['priced'] === count($listings);
+$median = $reliable ? $searchSnapshot['median'] : null;
+$canonicalSearch = empty($pageData['not_found']) && !$efficiencyUrl && (!$home || (!$ownerOnly && $filters === rental_filters($pageData, [])));
+$pageData = market_metadata($pageData, $searchSnapshot, $canonicalSearch && $reliable, $localPages);
+$history = $canonicalSearch
+    ? rent_history(history_series($pageData['key'], $pageData, $landingPages), $checked)
+    : [];
 ?>
 <!doctype html>
 <html lang="<?= $pageData['lang'] ?>">
@@ -222,7 +173,7 @@ $searchSnapshot = listing_search_snapshot($listings);
             <span><?= count($listings) ?> <?= h($es && count($listings) === 1 ? 'anuncio ·' : tr('listings ·')) ?> <?= $checked->format($es ? 'd/m/Y' : 'M j, Y') ?></span>
             <p><?= money($searchSnapshot['price_min']) ?> <?= h(tr('to')) ?> <?= money($searchSnapshot['price_max']) ?> <?= h(tr('before fees. Based on the full sample below.')) ?></p>
           <?php else: ?>
-            <strong><?= $idxError ? tr('Feed temporarily unavailable') : tr('No current matches') ?></strong>
+            <strong><?= !$reliable ? tr('Feed temporarily unavailable') : tr('No current matches') ?></strong>
           <?php endif; ?>
           <?php if (!$ownerGuide && ($focused || !empty($pageData['report']))): ?>
             <a class="text-link" href="#tour-guide"><?= $samples ? tr('Compare walking routes and commutes') : tr('Read the renter’s guide') ?></a>
@@ -294,8 +245,10 @@ $searchSnapshot = listing_search_snapshot($listings);
       <div class="section-heading">
         <div>
           <h2><?= $ownerOnly ? tr('Rentals by owner') : (!empty($pageData['report']) ? tr('Doral asking rents by property type') : ($home ? tr('Doral rentals') : tr('Current rental listings'))) ?></h2>
-          <?php if ($home): ?><span class="result-count"><?= count($listings) ?> <?= h($es && count($listings) === 1 ? 'resultado' : tr('shown')) ?></span><?php endif; ?>
-          <p><?php if (!$idxError): ?><?= h(tr('Feed checked')) ?> <time datetime="<?= $checked->format(DATE_ATOM) ?>"><?= $checked->format($es ? 'd/m/Y · g:i a T' : 'M j, Y · g:i a T') ?></time><?= h(tr('. Confirm availability before touring.')) ?><?php endif; ?></p>
+          <?php if (isset($pageData['market_summary']) && !$toolsEnabled): ?>
+            <p><?= h($pageData['market_summary']) ?></p>
+          <?php elseif ($home): ?><span class="result-count"><?= count($listings) ?> <?= h($es && count($listings) === 1 ? 'resultado' : tr('shown')) ?></span><?php endif; ?>
+          <p><?php if ($reliable): ?><?= h(tr('Feed checked')) ?> <time datetime="<?= $checked->format(DATE_ATOM) ?>"><?= $checked->format($es ? 'd/m/Y · g:i a T' : 'M j, Y · g:i a T') ?></time><?= h(tr('. Confirm availability before touring.')) ?><?php endif; ?></p>
         </div>
         <?php if ($home && $listings): ?>
           <select id="sort" aria-label="<?= h(tr('Sort displayed rentals')) ?>" hidden>
@@ -340,6 +293,7 @@ $searchSnapshot = listing_search_snapshot($listings);
         </div>
       <?php endif; ?>
 
+      <?php if ($history) require __DIR__ . '/includes/seo/history-view.php'; ?>
       <?php if (!$home) require __DIR__ . '/includes/market.php'; ?>
       <?php if ($toolsEnabled && !$ownerGuide): require __DIR__ . '/includes/costs.php'; endif; ?>
       <?php if ($listings): ?>

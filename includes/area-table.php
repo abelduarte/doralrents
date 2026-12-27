@@ -1,14 +1,13 @@
 <?php
 $metrics = [];
 foreach ($samples as $area => $rows) {
-    $prices = array_column($rows, 'price');
+    $summary = asking_statistics($rows);
     $metrics[$area] = [
-        'count' => count($rows), 'median' => $prices ? money(rent_median($rows)) : '—',
-        'min' => $prices ? money(min($prices)) : '—', 'max' => $prices ? money(max($prices)) : '—',
-        'garage' => count(array_filter($rows, fn ($r) => isset(listing_features($r)['garage']))),
-        'pool' => count(array_filter($rows, fn ($r) => in_array('Pool', $r['amenities'] ?? [], true))),
-        'parking' => count(array_filter($rows, fn ($r) => in_array('Assigned', $r['parkingFeatures'] ?? [], true))),
-    ];
+        'count'=>$summary['count'],
+        'median'=>$summary['priced'] ? money($summary['median']) : '—',
+        'min'=>$summary['priced'] ? money($summary['price_min']) : '—',
+        'max'=>$summary['priced'] ? money($summary['price_max']) : '—',
+    ] + $summary['features'];
 }
 ?>
 <div class="rent-table area-compare">

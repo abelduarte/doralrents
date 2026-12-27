@@ -55,7 +55,7 @@ h2 { margin: 0; font-size: var(--heading); line-height: 1.15; }
 
 .market-snapshot {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   gap: 1px;
   margin: 0 0 22px;
   overflow: hidden;
@@ -232,7 +232,7 @@ footer {
 
 @media (max-width: 940px) {
   .hero, .seo-section, .agent-section, .detail-hero, .related-guide { grid-template-columns: 1fr; }
-  .listing-grid, .guide-grid, .community-links, .market-snapshot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .listing-grid, .guide-grid, .community-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nav-links { display: none; }
   .detail-summary { position: static; }
 }
@@ -263,6 +263,7 @@ footer {
 }
 
 .rent-table {
+  overflow-x: auto;
   margin: 0 0 24px;
   padding: 18px;
   background: var(--soft);
@@ -440,3 +441,11 @@ footer {
 .locale-switch { margin-left:auto; color:var(--green); font-weight:700; text-decoration:underline; text-underline-offset:3px; padding-block:12px }
 .original-remarks { margin:16px 0; overflow-wrap:anywhere }
 .original-remarks summary { cursor:pointer; font-weight:650; color:var(--green) }
+
+.rent-history caption { text-align:left; font-weight:600; color:var(--muted); margin-bottom:8px }
+.rent-history meter { width:min(18vw,220px); margin-right:10px; vertical-align:middle }
+.rent-history meter::-webkit-meter-optimum-value { background:var(--green) }
+@media (max-width:620px) {
+  .rent-history meter { display:none }
+  .rent-history time { white-space:nowrap }
+}
