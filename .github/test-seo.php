@@ -92,3 +92,25 @@ for ($depth=0; $depth<2; $depth++) {
     }
 }
 check(!array_diff_key($landingPages, $reached), 'Every landing page must be within two clicks of home');
+
+$batches = [];
+$loader = function ($path, $requests) use (&$batches) {
+    $batches[] = array_column($requests, 'offset');
+    return array_reverse(array_map(function ($request) {
+        $start = $request['offset'];
+        return ['listings'=>array_map(fn($n)=>['id'=>$n, 'community'=>$request['community']], range($start+1, $start+24))];
+    }, $requests), true);
+};
+$rows = rental_sample([], rental_fetcher([], 48, $loader), 48);
+check($batches === [[0,24]] && array_column($rows,'id') === range(1,48), 'Reordered parallel results');
+$batches = [];
+rental_sample([], rental_fetcher([], 12, $loader), 12);
+check($batches === [[0]], 'Small search overfetch');
+$batches = [];
+$areas = [['community'=>'Downtown'], ['community'=>'Midtown']];
+$read = rental_fetcher($areas, 48, $loader);
+foreach ($areas as $area) {
+    check($read($area,24,0)[0]['community'] === $area['community'], 'Area mismatch');
+}
+check($batches === [[0,0]], 'Independent areas must share one batch');
+echo "Parallel pagination, areas and single-page searches passed.\n";

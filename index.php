@@ -32,7 +32,8 @@ $sampleLimit = $focused ? 48 : (!empty($pageData['report']) ? 24 : 12);
 $idxError = false;
 $listings = [];
 $samples = [];
-$fetch = fn ($criteria, $size, $offset) => fetch_bridge_listings($bridge_dataset, $bridge_server_token, $criteria, $size, $offset);
+$areaFilters = array_map(fn($key) => rental_filters($landingPages[$key], []), $pageData['areas'] ?? []);
+$fetch = rental_fetcher($areaFilters, $sampleLimit);
 $ownerError = false;
 try {
     $owners = $efficiencyUrl ? [] : owner_rows();
