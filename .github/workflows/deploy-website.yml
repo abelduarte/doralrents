@@ -29,7 +29,7 @@ jobs:
     steps:
       - name: Checkout
         if: ${{ !inputs.verify_access }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Package website assets
         if: ${{ !inputs.verify_access }}
@@ -52,7 +52,7 @@ jobs:
                   fh.write(f"${name} = {php_string(value)};\n")
 
           PY
-          chmod 644 config.local.php
+          chmod 600 config.local.php
           php scripts/build-sitemap.php
           php .github/test-assets.php
           php .github/test-cache.php
@@ -70,13 +70,14 @@ jobs:
           tar czf "${ARCHIVE_PATH}" --exclude='.git' --exclude='.github' -C "${GITHUB_WORKSPACE}" .
           mv "${ARCHIVE_PATH}" "${GITHUB_WORKSPACE}/${WEBSITE_ARCHIVE}"
 
-      - name: Authorize this deployment run
-        id: access
+      - name: Publish through the restricted deployment gate
         env:
           HOST: ${{ secrets.WEB_SSH_HOST }}
           PORT: ${{ secrets.WEB_SSH_PORT || '22' }}
           REMOTE_USER: ${{ secrets.WEB_SSH_USER }}
           BOOTSTRAP: ${{ secrets.KRLLR_JOB_AUTH }}
+          READ_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.verify_access && 'check' || 'deploy' }}
         run: |
           set -euo pipefail
           umask 077
@@ -87,67 +88,17 @@ jobs:
           if [[ "$PORT" != 22 ]]; then target="[$HOST]:$PORT"; fi
           printf '%s ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKjNS+dEc9AxR7eIRHYjWehdW0wX0X1A9HSef8nRwv26\n' "$target" >> ~/.ssh/known_hosts
           printf '%s\n' "$BOOTSTRAP" > "$dir/auth"
-          ssh-keygen -q -t ed25519 -N '' -f "$dir/job"
-          public="$(cut -d' ' -f2 "$dir/job.pub")"
-          digest="$(printf '%s' "$public" | base64 -d | sha256sum | cut -d' ' -f1)"
+          opts=(-p "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -i "$dir/auth" "$REMOTE_USER@$HOST")
+          if [[ "$MODE" == check ]]; then
+            status=0
+            ssh "${opts[@]}" true </dev/null || status=$?
+            [[ "$status" == 126 ]]
+          fi
           proof="$(curl -fsS --retry 2 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=krllr-$digest" | jq -er .value)"
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=krllr-$MODE" | jq -er .value)"
           echo "::add-mask::$proof"
-          opts=(-p "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes)
-          printf '%s\n%s\n' "$public" "$proof" | ssh "${opts[@]}" -i "$dir/auth" "$REMOTE_USER@$HOST" authorize-job
-          ssh "${opts[@]}" -i "$dir/job" "$REMOTE_USER@$HOST" true
-          while IFS= read -r line; do echo "::add-mask::$line"; done < "$dir/job"
-          { echo 'key<<END_JOB_KEY'; cat "$dir/job"; echo END_JOB_KEY; } >> "$GITHUB_OUTPUT"
-
-      - name: Verify deployment client
-        if: ${{ inputs.verify_access }}
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.WEB_SSH_HOST }}
-          username: ${{ secrets.WEB_SSH_USER }}
-          key: ${{ steps.access.outputs.key }}
-          port: ${{ secrets.WEB_SSH_PORT || '22' }}
-          script: "true"
-
-      - name: Upload archive
-        if: ${{ !inputs.verify_access }}
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.WEB_SSH_HOST }}
-          username: ${{ secrets.WEB_SSH_USER }}
-          key: ${{ steps.access.outputs.key }}
-          port: ${{ secrets.WEB_SSH_PORT || '22' }}
-          source: ${{ env.WEBSITE_ARCHIVE }}
-          target: /tmp
-          overwrite: true
-
-      - name: Deploy over SSH
-        if: ${{ !inputs.verify_access }}
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.WEB_SSH_HOST }}
-          username: ${{ secrets.WEB_SSH_USER }}
-          key: ${{ steps.access.outputs.key }}
-          port: ${{ secrets.WEB_SSH_PORT || '22' }}
-          script_stop: true
-          envs: WEBSITE_ARCHIVE,WEBSITE_DEPLOY_PATH
-          script: |
-            set -Eeuo pipefail
-            ARCHIVE_PATH="/tmp/${WEBSITE_ARCHIVE}"
-            DEST="${WEBSITE_DEPLOY_PATH:-/var/www/doralrents}"
-            sudo env ARCHIVE_PATH="$ARCHIVE_PATH" DEST="$DEST" bash <<'EOF'
-            set -Eeuo pipefail
-            install -d -o www-data -g www-data -m 0700 /var/cache/doralrents
-            test -d /var/lib/doralrents || install -d -o www-data -g www-data -m 0700 /var/lib/doralrents
-            install -d -o www-data -g www-data -m 0700 /var/lib/doralrents/market
-            mkdir -p "$DEST"
-            find "$DEST" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-            tar xzf "$ARCHIVE_PATH" -C "$DEST"
-            rm -f "$ARCHIVE_PATH"
-            chmod 644 "$DEST/config.local.php"
-            printf '* * * * * www-data /usr/bin/php "%s/scripts/send-notifications.php" 2>&1 | /usr/bin/logger -t doral-alerts\n' "$DEST" > /etc/cron.d/doral-alerts
-            chmod 644 /etc/cron.d/doral-alerts
-            printf '17 10,12,14 * * * www-data /usr/bin/php "%s/scripts/capture-rental-history.php" 2>&1 | /usr/bin/logger -t doral-market\n' "$DEST" > /etc/cron.d/doral-market
-            chmod 644 /etc/cron.d/doral-market
-            echo "Doral Rents deployed at $(date -u +%FT%TZ)"
-            EOF
+          export proof
+          {
+            python3 -c 'import os,json; e=os.environ; print(json.dumps([e["proof"],e["READ_TOKEN"],e["MODE"],{k:e[k] for k in "".split() if e["MODE"]=="deploy"}]))'
+            if [[ "$MODE" == deploy ]]; then cat "$WEBSITE_ARCHIVE"; fi
+          } | ssh "${opts[@]}" publish

@@ -20,7 +20,9 @@ $sendgrid_api_key = getenv('SENDGRID_API_KEY') ?: '';
 $sendgrid_from_email = getenv('SENDGRID_FROM_EMAIL') ?: 'leads@duarterealtygroup.com';
 $sendgrid_from_name = getenv('SENDGRID_FROM_NAME') ?: 'Doral Rents';
 
-if (file_exists(__DIR__ . '/config.local.php')) {
+if (is_readable('/etc/krllr-sites/doralrents/config.php')) {
+    require_once '/etc/krllr-sites/doralrents/config.php';
+} elseif (file_exists(__DIR__ . '/config.local.php')) {
     require_once __DIR__ . '/config.local.php';
 }
 
