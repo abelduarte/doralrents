@@ -90,7 +90,11 @@ $history = $canonicalSearch
   <meta property="og:title" content="<?php echo h($pageData['title']); ?>">
   <meta property="og:description" content="<?php echo h($pageData['description']); ?>">
   <meta property="og:url" content="<?php echo h($canonicalUrl); ?>">
-  <meta property="og:image" content="<?php echo h(canonical_url('/assets/images/doralrents-logo.png')); ?>">
+  <meta property="og:image" content="<?= h(canonical_url('/assets/images/doralrents-share.jpg')) ?>">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="<?= $es ? 'DoralRents.com sobre casas junto a un lago al atardecer' : 'DoralRents.com above lakeside homes at sunset' ?>">
   <meta name="twitter:card" content="summary_large_image">
   <?php if (empty($pageData['not_found'])): ?>
   <script type="application/ld+json"><?php echo json_ld(landing_page_schema($pageData)); ?></script>
