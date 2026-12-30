@@ -4,7 +4,7 @@ if (strtolower($_SERVER['HTTP_HOST'] ?? '') !== 'doralrents.com'
     || ($_SERVER['HTTP_SEC_GPC'] ?? '') === '1'
     || ($_SERVER['HTTP_DNT'] ?? '') === '1') return;
 ?>
-<script>
+<script<?= isset($analyticsNonce) ? ' nonce="' . h($analyticsNonce) . '"' : '' ?>>
 (() => {
   if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
   const id = 'G-DENSJJ7HD4';
@@ -26,6 +26,7 @@ if (strtolower($_SERVER['HTTP_HOST'] ?? '') !== 'doralrents.com'
   gtag('event', 'generate_lead');
   <?php endif; ?>
   const tag = document.createElement('script');
+  if (document.currentScript.nonce) tag.nonce = document.currentScript.nonce;
   tag.async = true;
   tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
   document.head.appendChild(tag);

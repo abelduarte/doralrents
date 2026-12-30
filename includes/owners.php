@@ -224,10 +224,21 @@ function staff_signed_in(): bool
     return ($_SESSION['review'] ?? 0) > time();
 }
 
+function form_security_policy(?string $analyticsNonce = null): void
+{
+    $policy = "frame-ancestors 'none'; form-action 'self'; default-src 'self'; img-src 'self' blob:";
+    if ($analyticsNonce !== null) {
+        $policy .= " https://*.google-analytics.com https://www.googletagmanager.com"
+            . "; script-src 'self' 'nonce-$analyticsNonce'"
+            . "; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com";
+    }
+    header('Content-Security-Policy: ' . $policy);
+}
+
 function owner_session(string $expired = 'Session expired or upload too large. Reload the form and use a photo under 2 MB.'): void
 {
     header('Cache-Control: private, no-store');
-    header("Content-Security-Policy: frame-ancestors 'none'; form-action 'self'; default-src 'self'; img-src 'self' blob:");
+    form_security_policy();
     session_name('doralowners');
     session_start(['use_strict_mode'=>1, 'cookie_secure'=>isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
         'cookie_httponly'=>true, 'cookie_samesite'=>'Lax']);
