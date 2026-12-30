@@ -51,6 +51,7 @@ if ($indexable) {
 <html lang="<?= $es ? 'es' : 'en' ?>">
 <head>
   <meta charset="utf-8">
+  <?php if ($listing) require __DIR__ . '/includes/analytics.php'; ?>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?php echo h($title); ?></title>
   <meta name="description" content="<?= h($description) ?>">
