@@ -23,7 +23,8 @@
   function record(method) {
     const viewport = matchMedia('(max-width: 767px)').matches ? 'mobile' : 'wide';
     const data = { method, source, landing, page, viewport };
-    (window.dataLayer ||= []).push({ event: method === 'lead' ? 'generate_lead' : 'contact_tap', ...data });
+    // The success page already sends generate_lead via gtag. Keep the local record below.
+    if (method !== 'lead') (window.dataLayer ||= []).push({ event: 'contact_tap', ...data });
     fetch('/contact-event', {
       method: 'POST', body: new URLSearchParams(data), keepalive: true,
       referrerPolicy: 'no-referrer', credentials: 'omit'
