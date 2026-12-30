@@ -50,6 +50,7 @@ $previous = fn($key,$default='') => h(is_string($_POST[$key] ?? null) ? $_POST[$
 <html lang="en">
 <head>
 <meta charset="utf-8">
+  <?php if (!$remove && !$error && !isset($_SESSION['notice'])) require __DIR__ . '/includes/analytics.php'; ?>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,follow">
 <title><?= $title ?> | Doral Rents</title>

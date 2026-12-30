@@ -63,6 +63,7 @@ if ($sent) unset($_SESSION['sent']);
 <html lang="<?= $es ? 'es' : 'en' ?>">
 <head>
   <meta charset="utf-8">
+  <?php if (!$report && !$unavailable && !$error) require __DIR__ . '/includes/analytics.php'; ?>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,follow">
   <title><?= h($title) ?> | Doral Rents</title>

@@ -72,6 +72,7 @@ $history = $canonicalSearch
 <html lang="<?= $pageData['lang'] ?>">
 <head>
   <meta charset="utf-8">
+  <?php if (empty($pageData['not_found'])) require __DIR__ . '/includes/analytics.php'; ?>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?php echo h($pageData['title']); ?></title>
   <meta name="description" content="<?php echo h($pageData['description']); ?>">
