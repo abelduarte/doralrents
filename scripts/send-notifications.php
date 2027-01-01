@@ -10,13 +10,16 @@ if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) exit;
 $db = inbox();
 if (!$db->query('SELECT 1 FROM notifications WHERE due <= unixepoch() LIMIT 1')->fetchColumn()) exit;
 
-// Reuse the brokerage's server-side mail configuration without copying credentials.
-require '/var/www/duarterealtygroup/config.php';
-send_notifications($db, static function (array $message) use ($sendgrid_api_key, $sendgrid_from_email) {
-    if (!$sendgrid_api_key) throw new RuntimeException('Missing mail configuration');
+// Keep mail settings outside the web root and independent of site deployments.
+$config = '/etc/doralrents-mail.php';
+$settings = is_readable($config) ? require $config : [];
+send_notifications($db, static function (array $message) use ($settings) {
+    if (empty($settings['key']) || !filter_var($settings['from'] ?? '', FILTER_VALIDATE_EMAIL)) {
+        throw new RuntimeException('Missing mail configuration in /etc/doralrents-mail.php');
+    }
     $mail = [
         'personalizations'=>[['to'=>[['email'=>'abelduarte92@gmail.com']]]],
-        'from'=>['email'=>$sendgrid_from_email,'name'=>'Doral Rents'],
+        'from'=>['email'=>$settings['from'],'name'=>'Doral Rents'],
         'subject'=>$message['subject'],
         'content'=>[['type'=>'text/plain','value'=>$message['body']]],
         'tracking_settings'=>['click_tracking'=>['enable'=>false,'enable_text'=>false], 'open_tracking'=>['enable'=>false]],
@@ -24,7 +27,7 @@ send_notifications($db, static function (array $message) use ($sendgrid_api_key,
     $ch = curl_init('https://api.sendgrid.com/v3/mail/send');
     curl_setopt_array($ch, [
         CURLOPT_POST=>true, CURLOPT_RETURNTRANSFER=>true, CURLOPT_TIMEOUT=>12,
-        CURLOPT_HTTPHEADER=>['Content-Type: application/json', 'Authorization: Bearer ' . $sendgrid_api_key],
+        CURLOPT_HTTPHEADER=>['Content-Type: application/json', 'Authorization: Bearer ' . $settings['key']],
         CURLOPT_POSTFIELDS=>json_encode($mail, JSON_THROW_ON_ERROR),
     ]);
     curl_exec($ch);
